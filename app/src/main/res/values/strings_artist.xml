@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Text on an artist's page and their discography (ui/artist). The same copy as the iPhone app. -->
+<resources>
+    <!-- The hero and top bar -->
+    <string name="artist_follow">Follow</string>
+    <string name="artist_following">Following</string>
+    <string name="artist_shuffle">Shuffle</string>
+    <string name="artist_play">Play</string>
+    <string name="artist_pause">Pause</string>
+    <string name="artist_share">Share</string>
+    <!-- Where the music is playing from, under Up next. %1$s: the artist's name. -->
+    <string name="artist_top_songs_from">Top songs · %1$s</string>
+
+    <!-- Popular -->
+    <string name="artist_popular">Popular</string>
+    <!-- %1$d: how many top songs there are (more than five). -->
+    <string name="artist_show_all">Show all %1$d</string>
+    <string name="artist_show_less">Show less</string>
+    <string name="artist_top_songs_failed">Top songs aren’t available right now.</string>
+    <string name="artist_no_top_songs">No top songs yet.</string>
+
+    <!-- Latest release -->
+    <string name="artist_latest_release">Latest release</string>
+    <!-- Over a release that came out in the last 30 days. Shown in capitals. -->
+    <string name="artist_out_now">Out now</string>
+    <string name="artist_open_release">Open</string>
+    <!-- %1$s: the release's title. -->
+    <string name="artist_play_release">Play %1$s</string>
+    <string name="artist_pause_release">Pause %1$s</string>
+    <string name="artist_release_no_songs">This release has no songs to play yet</string>
+    <string name="artist_release_failed">Couldn’t play this release right now</string>
+
+    <!-- Discography -->
+    <string name="artist_discography">Discography</string>
+    <string name="artist_kind_album">Album</string>
+    <string name="artist_kind_ep">EP</string>
+    <string name="artist_kind_single">Single</string>
+    <!-- How many songs a release has: "Album · 12 songs". -->
+    <plurals name="artist_song_count">
+        <item quantity="one">%d song</item>
+        <item quantity="other">%d songs</item>
+    </plurals>
+    <string name="artist_filter_all">All</string>
+    <string name="artist_filter_albums">Albums</string>
+    <string name="artist_filter_singles">Singles &amp; EPs</string>
+    <string name="artist_no_releases">No releases yet</string>
+    <string name="artist_no_albums">No albums yet</string>
+    <string name="artist_no_singles">No singles or EPs yet</string>
+
+    <!-- About -->
+    <string name="artist_about">About</string>
+    <!-- Under where they're from: "Lisbon / From". -->
+    <string name="artist_from">From</string>
+    <!-- Under a person's birth date. -->
+    <string name="artist_born">Born</string>
+    <!-- Under the year a band formed. -->
+    <string name="artist_formed">Formed</string>
+    <string name="artist_read_more">Read more</string>
+
+    <!-- Fans also like -->
+    <string name="artist_fans_also_like">Fans also like</string>
+</resources>

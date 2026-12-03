@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Text on an album's page (ui/album). The same copy as the iPhone app. -->
+<resources>
+    <string name="album_share">Share</string>
+    <string name="album_open_artist">Open the artist’s page</string>
+    <string name="album_unavailable">This album isn’t available right now</string>
+    <string name="album_songs_unavailable">This album’s songs aren’t available right now.</string>
+
+    <!-- The heading before each disc's songs, shown in capitals. %1$d: the disc's number. -->
+    <string name="album_disc">Disc %1$d</string>
+
+    <!-- The heart on each song -->
+    <string name="album_like">Like</string>
+    <string name="album_unlike">Unlike</string>
+    <string name="album_liked">Added to Liked songs</string>
+    <string name="album_unliked">Removed from Liked songs</string>
+
+    <!-- Release info, under the songs: "11 songs, 41 minutes" -->
+    <plurals name="album_song_count">
+        <item quantity="one">%d song</item>
+        <item quantity="other">%d songs</item>
+    </plurals>
+    <plurals name="album_hours">
+        <item quantity="one">%d hour</item>
+        <item quantity="other">%d hours</item>
+    </plurals>
+    <plurals name="album_minutes">
+        <item quantity="one">%d minute</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
+    <!-- %1$s: how many songs ("11 songs"); %2$s: how long ("41 minutes"). -->
+    <string name="album_songs_and_length">%1$s, %2$s</string>
+    <!-- "1 hour, 4 minutes". -->
+    <string name="album_hours_and_minutes">%1$s, %2$s</string>
+    <!-- The record label, after the phonogram sign: "℗ 2025 Harbour Records". %1$s: the year; %2$s: the label. -->
+    <string name="album_label_with_year">℗ %1$s %2$s</string>
+    <string name="album_label">℗ %1$s</string>
+
+    <!-- More by the artist. %1$s: the artist's name. -->
+    <string name="album_more_by">More by %1$s</string>
+    <string name="album_more_by_artist">More by this artist</string>
+</resources>
