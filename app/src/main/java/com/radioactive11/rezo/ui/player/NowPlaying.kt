@@ -427,8 +427,14 @@ private fun Cover(
                     },
             )
         }
-        // Darker behind the lyrics (to 45%), so they stay readable.
-        Box(Modifier.matchParentSize().graphicsLayer { alpha = blur }.background(Color.Black.copy(alpha = 0.55f)))
+        // Darker behind the lyrics (to 45%), so they stay readable. Phones that can't blur get a
+        // darker veil instead, since the sharp cover shows through.
+        Box(
+            Modifier
+                .matchParentSize()
+                .graphicsLayer { alpha = blur }
+                .background(Color.Black.copy(alpha = if (canBlur) 0.55f else 0.78f)),
+        )
         // Darker at the very top, behind the status bar, then melting into the background below.
         Box(
             Modifier.matchParentSize().background(
@@ -451,7 +457,8 @@ private fun Cover(
                 Modifier
                     .fillMaxSize()
                     .statusBarsPadding()
-                    .padding(top = 68.dp, bottom = 104.dp, start = 24.dp, end = 24.dp),
+                    // Full width: LyricsView keeps its own side margins.
+                    .padding(top = 68.dp, bottom = 104.dp),
             )
         }
 
