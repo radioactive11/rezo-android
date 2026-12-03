@@ -26,7 +26,8 @@ for name in "$@"; do
   fi
   if curl -sSfL "$src" -o "$dest.tmp"; then
     # Drop the file's own tint (an old-style theme colour). Compose's Icon() sets the colour.
-    sed '/android:tint=/d' "$dest.tmp" > "$dest"
+    # Only the attribute goes: it's often on the line that closes the <vector …> tag.
+    sed 's/ *android:tint="[^"]*"//' "$dest.tmp" > "$dest"
     rm "$dest.tmp"
     echo "Added $dest"
   else
