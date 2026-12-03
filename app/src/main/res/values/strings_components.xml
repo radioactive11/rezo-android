@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Text in the shared pieces (ui/components). -->
+<resources>
+    <!-- Buttons -->
+    <string name="components_back">Back</string>
+    <string name="components_more_options">More options</string>
+    <string name="components_play">Play</string>
+    <string name="components_pause">Pause</string>
+    <string name="components_shuffle">Shuffle</string>
+    <string name="components_see_all">See all</string>
+    <string name="components_try_again">Try again</string>
+    <string name="components_undo">Undo</string>
+
+    <!-- Song rows and covers -->
+    <string name="components_now_playing">Now playing</string>
+    <string name="components_new_release">New release</string>
+    <string name="components_selected">Selected</string>
+
+    <!-- Loading, empty and error states -->
+    <string name="components_loading">Loading</string>
+    <string name="components_error_title">Couldn’t load this</string>
+    <string name="components_error_message">Check your connection and try again.</string>
+
+    <!-- Account button (top bar) -->
+    <string name="components_account">Account</string>
+    <string name="components_your_account">Your account</string>
+    <string name="components_log_out">Log out</string>
+</resources>
