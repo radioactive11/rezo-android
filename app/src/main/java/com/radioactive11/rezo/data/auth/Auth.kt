@@ -23,6 +23,10 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import android.net.Uri
+import android.os.SystemClock
+import android.util.Log
+import com.clerk.api.signin.reload
 
 // The person using the app, as the screens need them: from Clerk's user.
 data class AppUser(
@@ -112,9 +116,37 @@ class Auth(scope: CoroutineScope) {
             SocialProvider.GOOGLE -> OAuthProvider.GOOGLE
             SocialProvider.DISCORD -> OAuthProvider.DISCORD
         }
+        socialSignInStartedAt = SystemClock.elapsedRealtime()
         return when (val result = Clerk.auth.signInWithOAuth(oauth)) {
             is ClerkResult.Success -> if (result.value.isComplete) AuthResult.Done else AuthResult.Failed(AuthFailure.INCOMPLETE)
             is ClerkResult.Failure -> failure(result)
+        }
+    }
+
+    // When the last Google or Discord sign-in started (the phone's uptime clock), for
+    // finishSignIn's safety check.
+    private var socialSignInStartedAt = Long.MIN_VALUE / 2
+
+    // The sign-in page's answer (clerk://com.radioactive11.rezo.callback?…), from
+    // SignInReturnActivity. Clerk usually finishes the sign-in itself, and signInWith() returns
+    // Done. But Clerk 1.5.1 sometimes drops the answer (its sign-in screen gives up first: see
+    // SignInReturnActivity), and signInWith() has already returned Cancelled. The sign-in still
+    // went through on Clerk's side, so it's finished here the way Clerk does it: reload the sign-in
+    // with the answer's one-time nonce. Then Clerk has a session, `user` becomes the person and the
+    // app opens.
+    //
+    // Only right after this app started a Google or Discord sign-in, and only while still signed
+    // out with that sign-in unfinished. Clerk's servers check the nonce against this phone's own
+    // sign-in, so another app can't slip in a different account.
+    suspend fun finishSignIn(uri: Uri) {
+        Clerk.auth.handle(uri)
+        val nonce = uri.getQueryParameter("rotating_token_nonce")?.takeIf { it.isNotBlank() } ?: return
+        val recent = SystemClock.elapsedRealtime() - socialSignInStartedAt < RECOVERY_WINDOW_MS
+        val signIn = Clerk.auth.currentSignIn
+        if (!recent || Clerk.userFlow.value != null || signIn == null || signIn.status == SignIn.Status.COMPLETE) return
+        when (val reloaded = signIn.reload(rotatingTokenNonce = nonce)) {
+            is ClerkResult.Success -> Log.i(TAG, "Finished a sign-in Clerk had dropped: ${reloaded.value.status}")
+            is ClerkResult.Failure -> Log.w(TAG, "Couldn't finish a dropped sign-in: ${reloaded.code()}")
         }
     }
 
@@ -211,6 +243,11 @@ class Auth(scope: CoroutineScope) {
         }
 
     companion object {
+        private const val TAG = "Auth"
+
+        // How long after starting a Google or Discord sign-in a dropped answer is still finished.
+        private const val RECOVERY_WINDOW_MS = 10 * 60 * 1000L
+
         // Starts Clerk. Called once, from RezoApplication.onCreate. The Google and Discord pages
         // send people back to clerk://com.radioactive11.rezo.callback (Clerk's default), which has
         // to be on the Clerk instance's allowlist for mobile SSO redirects.

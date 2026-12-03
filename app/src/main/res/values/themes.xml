@@ -5,4 +5,10 @@
     <style name="Theme.Rezo" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@android:color/black</item>
     </style>
+
+    <!-- For SignInReturnActivity, which only passes the sign-in answer on and closes: nothing to
+         see and no animation. -->
+    <style name="Theme.Rezo.Invisible" parent="android:Theme.Translucent.NoTitleBar">
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
 </resources>

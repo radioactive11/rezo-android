@@ -28,6 +28,36 @@
             </intent-filter>
         </activity>
 
+        <!-- Where sign-in pages send people back to the app. Rezo's own receiver replaces Clerk's
+             (removed below) to work around a race in Clerk: see SignInReturnActivity.kt. Same
+             addresses as Clerk's; the one on the Clerk allowlist is the .callback one. -->
+        <activity
+            android:name="com.clerk.api.sso.SSOReceiverActivity"
+            tools:node="remove" />
+        <activity
+            android:name=".data.auth.SignInReturnActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:noHistory="true"
+            android:theme="@style/Theme.Rezo.Invisible">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:host="${applicationId}.callback"
+                    android:scheme="clerk" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:host="${applicationId}.oauth"
+                    android:scheme="clerk" />
+            </intent-filter>
+        </activity>
+
         <!-- The music: notification, lock screen, headphone and Bluetooth controls. Exported with
              no permission so the system and other devices (a watch, a car) can control it, as
              Media3 asks; the media session decides what each one may do. -->
