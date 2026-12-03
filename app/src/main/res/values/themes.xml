@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- What Android shows before the app's first screen draws. Rezo is dark only, so it's black
+         from the start instead of flashing white. -->
+    <style name="Theme.Rezo" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@android:color/black</item>
+    </style>
+</resources>

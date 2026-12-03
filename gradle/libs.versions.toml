@@ -1,0 +1,27 @@
+# Every outside package the app uses, and its version, in one place.
+#
+# The build tools have to be versions that work together. Kotlin 2.5.0 is tested with Android's
+# build plugin (agp) up to 9.4.1 and Gradle up to 9.8.1, so those are what this uses. Check
+# https://kotlinlang.org/docs/gradle-configure-project.html before raising any of the three.
+
+[versions]
+agp = "9.4.1"
+kotlin = "2.5.0"
+coreKtx = "1.19.1"
+activityCompose = "1.13.0"
+composeBom = "2026.12.00"
+
+[libraries]
+androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
+androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }
+# The Compose "bill of materials" picks matching versions for all the Compose packages below.
+androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
+androidx-compose-ui = { group = "androidx.compose.ui", name = "ui" }
+androidx-compose-foundation = { group = "androidx.compose.foundation", name = "foundation" }
+androidx-compose-material3 = { group = "androidx.compose.material3", name = "material3" }
+androidx-compose-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }
+androidx-compose-ui-tooling-preview = { group = "androidx.compose.ui", name = "ui-tooling-preview" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }

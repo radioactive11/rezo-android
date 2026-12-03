@@ -1,0 +1,19 @@
+# macOS
+.DS_Store
+
+# Gradle
+.gradle/
+.kotlin/
+build/
+
+# Android Studio
+.idea/
+*.iml
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Signing keys. The release key must never be in this repo.
+*.jks
+*.keystore
