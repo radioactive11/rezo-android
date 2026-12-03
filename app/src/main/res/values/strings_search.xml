@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Text in the Search tab (ui/search): the Explore feed, search, a genre's page and All genres. -->
+<resources>
+    <!-- Search field -->
+    <string name="search_placeholder">Artists, songs, albums</string>
+    <string name="search_clear_query">Clear search</string>
+    <string name="search_close">Close search</string>
+
+    <!-- Recent searches -->
+    <string name="search_recent">Recent</string>
+    <string name="search_recent_clear">Clear</string>
+    <string name="search_recent_hint">Search for artists, songs and albums.</string>
+    <string name="search_recent_remove">Remove %1$s from recent searches</string>
+    <!-- Under a search you ran again from Recent. -->
+    <string name="search_recent_query">Search</string>
+
+    <!-- Results -->
+    <string name="search_top_result">Top result</string>
+    <string name="search_songs">Songs</string>
+    <string name="search_artists">Artists</string>
+    <string name="search_albums">Albums</string>
+    <string name="search_artist">Artist</string>
+    <string name="search_album">Album</string>
+    <string name="search_song_subtitle">Song · %1$s</string>
+    <string name="search_album_subtitle">Album · %1$s</string>
+    <string name="search_play_named">Play %1$s</string>
+    <string name="search_pause_named">Pause %1$s</string>
+    <string name="search_searching">Searching</string>
+    <plurals name="search_result_count">
+        <item quantity="one">%d result</item>
+        <item quantity="other">%d results</item>
+    </plurals>
+    <string name="search_no_results_title">No results for “%1$s”</string>
+    <string name="search_no_results_message">Check the spelling, or try an artist or song name.</string>
+    <string name="search_failed_title">Search isn’t available right now</string>
+    <string name="search_failed_message">Check your connection and try again in a moment.</string>
+
+    <!-- Where songs played from search say they're from (Now Playing's queue). -->
+    <string name="search_playing_from">Search</string>
+    <string name="search_top_songs_from">Top songs · %1$s</string>
+    <string name="search_no_artist_songs">No songs from %1$s to play yet</string>
+    <string name="search_album_unplayable">%1$s can’t be played yet</string>
+    <string name="search_cant_play">Couldn’t play that right now</string>
+
+    <!-- Explore feed -->
+    <string name="search_explore">Explore</string>
+    <string name="search_loading_explore">Loading Explore</string>
+    <string name="search_explore_failed_title">Explore couldn’t load</string>
+    <string name="search_explore_failed">Explore couldn’t load. Check your connection and try again.</string>
+    <string name="search_top_playlist">Top playlist</string>
+    <string name="search_playlists_soon">Playlists are coming soon</string>
+    <string name="search_charts">Charts</string>
+    <string name="search_top_songs">Top songs</string>
+    <string name="search_top_albums">Top albums</string>
+    <string name="search_genres">Genres</string>
+    <string name="search_all_genres">All genres</string>
+
+    <!-- A genre's page -->
+    <string name="search_genre_top">Top %1$d</string>
+    <!-- The rest of the chart's ranks: "11–50". -->
+    <string name="search_genre_rest">%1$d–%2$d</string>
+    <string name="search_genre_resume">Resume</string>
+    <string name="search_genre_caption_one">Play runs the #1 album from track 1. Shuffle mixes its songs.</string>
+    <string name="search_genre_caption">Play runs the top %1$d albums in order, from #1 track 1. Shuffle mixes their songs.</string>
+    <string name="search_genre_play_top">Play top %1$d albums</string>
+    <string name="search_genre_shuffle_top">Shuffle songs from the top %1$d albums</string>
+    <string name="search_genre_updated_now">Updated just now</string>
+    <plurals name="search_genre_updated_minutes">
+        <item quantity="one">Updated %d minute ago</item>
+        <item quantity="other">Updated %d minutes ago</item>
+    </plurals>
+    <plurals name="search_genre_updated_hours">
+        <item quantity="one">Updated %d hour ago</item>
+        <item quantity="other">Updated %d hours ago</item>
+    </plurals>
+    <plurals name="search_genre_updated_days">
+        <item quantity="one">Updated %d day ago</item>
+        <item quantity="other">Updated %d days ago</item>
+    </plurals>
+    <!-- TalkBack, for an album in the chart: "Number 3, Mirrorball, KAROL G". -->
+    <string name="search_genre_album">Number %1$d, %2$s, %3$s</string>
+    <string name="search_genre_loading_album">Loading %1$s</string>
+    <string name="search_genre_loading_albums">Loading albums</string>
+    <string name="search_genre_paused">Paused</string>
+    <string name="search_genre_empty_title">No albums in %1$s yet</string>
+    <string name="search_genre_empty_message">This chart refreshes every 6 hours. Check back soon, or explore other genres.</string>
+    <string name="search_genre_back_to_explore">Back to Explore</string>
+    <string name="search_genre_error_title">Couldn’t load %1$s</string>
+
+    <!-- All genres -->
+    <string name="search_all_genres_subtitle">Charts from India, refreshed every 6 hours</string>
+    <string name="search_all_genres_failed">Genres aren’t available right now</string>
+    <string name="search_all_genres_empty">No genre charts yet. They refresh every 6 hours.</string>
+</resources>
