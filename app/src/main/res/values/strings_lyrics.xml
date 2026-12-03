@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Text in the synced lyrics view (ui/player/lyrics). -->
+<resources>
+    <!-- Brings the lyrics back to the line being sung after scrolling away. -->
+    <string name="lyrics_back_to_now">Back to now</string>
+    <!-- What a tap on a lyric line does, read out by TalkBack. -->
+    <string name="lyrics_play_from_line">Play from this line</string>
+    <string name="lyrics_loading">Loading lyrics</string>
+    <string name="lyrics_unavailable">Lyrics aren’t available for this song</string>
+</resources>
