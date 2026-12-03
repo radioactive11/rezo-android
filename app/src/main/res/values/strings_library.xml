@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Text on the Library tab and a playlist's page (ui/library): the grid and list, their sheets,
+     and the playlist page with its sheets. The same copy as the iPhone app. -->
+<resources>
+    <!-- Library: top bar, filters, sort -->
+    <string name="library_title">Library</string>
+    <string name="library_new_playlist">New playlist</string>
+    <string name="library_filters">Filter</string>
+    <string name="library_filter_playlists">Playlists</string>
+    <string name="library_filter_shared">Shared</string>
+    <string name="library_filter_artists">Artists</string>
+    <string name="library_show_everything">Show everything</string>
+    <string name="library_sort_recents">Recents</string>
+    <string name="library_sort_added">Recently added</string>
+    <string name="library_sort_alphabetical">Alphabetical</string>
+    <string name="library_sort_creator">Creator</string>
+    <!-- %1$s: one of the sorts above. -->
+    <string name="library_sort_by_spoken">Sort by %1$s</string>
+    <string name="library_show_list">Show as list</string>
+    <string name="library_show_grid">Show as grid</string>
+
+    <!-- Library: states -->
+    <string name="library_empty">Nothing here yet</string>
+    <string name="library_empty_message">Make a playlist, or follow artists you love, and they’ll show here.</string>
+    <string name="library_failed">Your library didn’t load</string>
+    <string name="library_loading">Loading your library</string>
+
+    <!-- Library: under each tile or row -->
+    <!-- %d: how many songs. -->
+    <plurals name="library_songs">
+        <item quantity="one">%d song</item>
+        <item quantity="other">%d songs</item>
+    </plurals>
+    <string name="library_kind_artist">Artist</string>
+    <!-- %1$s: who made it ("You", "Priya Shah"). -->
+    <string name="library_playlist_by">Playlist · %1$s</string>
+    <!-- %1$s: the first two names ("You, Priya"); %2$d: how many more people. -->
+    <string name="library_people_more">%1$s +%2$d</string>
+
+    <!-- Library: what TalkBack reads for a tile, joined with commas ("Late nights, collaborative
+         playlist with Priya and Jonah, pinned"). -->
+    <!-- %1$s: "128 songs". -->
+    <string name="library_spoken_liked">playlist, %1$s</string>
+    <string name="library_spoken_artist">artist</string>
+    <string name="library_spoken_shared">collaborative playlist</string>
+    <!-- %1$s: the other people's names ("Priya and Jonah"). -->
+    <string name="library_spoken_shared_with">collaborative playlist with %1$s</string>
+    <!-- %1$s: who made it. -->
+    <string name="library_spoken_playlist_by">playlist by %1$s</string>
+    <string name="library_spoken_pinned">pinned</string>
+
+    <!-- New playlist sheet -->
+    <string name="library_cancel">Cancel</string>
+    <string name="library_create">Create</string>
+    <string name="library_playlist_name">Playlist name</string>
+    <string name="library_who_can_edit">Who can see and edit</string>
+    <string name="library_private">Private</string>
+    <string name="library_private_detail">Only you can see it</string>
+    <string name="library_collaborative">Collaborative</string>
+    <string name="library_collaborative_detail">People you invite can add, remove and reorder songs</string>
+    <string name="library_invite_next">You’ll invite people next.</string>
+    <string name="library_change_any_time">You can change this any time.</string>
+
+    <!-- Sort sheet -->
+    <string name="library_sort_title">Sort by</string>
+    <string name="library_sort_footnote">Pinned items always stay on top.</string>
+
+    <!-- Invite people sheet -->
+    <string name="library_invite_title">Invite people</string>
+    <string name="library_close">Close</string>
+    <string name="library_invite_shared">Anyone you invite can add, remove and reorder songs.</string>
+    <string name="library_invite_not_shared">Inviting someone makes this playlist collaborative.</string>
+    <string name="library_invite_link">Invite link</string>
+    <string name="library_invite_link_off">Copy or share to turn it on</string>
+    <string name="library_copy">Copy</string>
+    <string name="library_link_copied">Link copied</string>
+    <string name="library_share_link">Share link</string>
+    <!-- %1$s: the playlist's name. The text the link is shared with. -->
+    <string name="library_share_subject">Join “%1$s” on Rezo</string>
+    <!-- %1$d: how many people, the owner included. -->
+    <string name="library_in_this_playlist">In this playlist · %1$d</string>
+    <string name="library_role_owner">Owner</string>
+    <string name="library_role_editor">Can edit</string>
+    <!-- %1$s: a person's name. -->
+    <string name="library_role_editor_spoken">%1$s, can edit</string>
+    <string name="library_remove_person">Remove</string>
+    <string name="library_reset_link">Reset invite link</string>
+    <string name="library_reset_link_detail">The old link stops working</string>
+    <string name="library_turn_off_link">Turn off invite link</string>
+    <string name="library_turn_off_link_detail">Nobody new can join; the people in it stay</string>
+
+    <!-- Playlist page: top bar and states -->
+    <string name="playlist_invite">Invite collaborators</string>
+    <string name="playlist_options">Playlist options</string>
+    <string name="playlist_done">Done</string>
+    <string name="playlist_missing">This playlist isn’t available</string>
+    <string name="playlist_missing_message">It may have been deleted, or you’re no longer in it.</string>
+    <string name="playlist_failed">This playlist didn’t load</string>
+    <string name="playlist_songs_failed">Songs didn’t load. Pull down to try again.</string>
+
+    <!-- Playlist page: header -->
+    <!-- %1$s: the names, as below ("You, Priya & Kabir"). -->
+    <string name="playlist_made_by_spoken">Made by %1$s</string>
+    <string name="playlist_made_by_two">%1$s &amp; %2$s</string>
+    <string name="playlist_made_by_three">%1$s, %2$s &amp; %3$s</string>
+    <!-- %1$s, %2$s: the first two names; %3$d: how many more. -->
+    <plurals name="playlist_made_by_many">
+        <item quantity="one">%1$s, %2$s &amp; %3$d other</item>
+        <item quantity="other">%1$s, %2$s &amp; %3$d others</item>
+    </plurals>
+    <string name="playlist_no_songs_yet">No songs yet</string>
+    <!-- %1$d hours, %2$d minutes. -->
+    <string name="playlist_length_hours">%1$d hr %2$d min</string>
+    <string name="playlist_length_minutes">%1$d min</string>
+    <!-- Two parts of a line, like "16 songs · 56 min" or "Okomi · Yesterday". -->
+    <string name="playlist_joined">%1$s · %2$s</string>
+    <!-- %1$s: the playlist's name. -->
+    <string name="playlist_play_spoken">Play %1$s</string>
+
+    <!-- Playlist page: search and sort -->
+    <string name="playlist_search">Search in playlist</string>
+    <string name="playlist_clear_search">Clear search</string>
+    <string name="playlist_sort">Sort</string>
+    <!-- %1$s: one of the sorts below. -->
+    <string name="playlist_sort_spoken">Sort: %1$s</string>
+    <string name="playlist_sort_custom">Custom order</string>
+    <string name="playlist_sort_recent">Recently added</string>
+    <string name="playlist_sort_title">Title</string>
+    <string name="playlist_sort_artist">Artist</string>
+    <!-- %1$s: what was typed. -->
+    <string name="playlist_no_match">No songs match “%1$s”</string>
+
+    <!-- Playlist page: songs -->
+    <string name="playlist_unlike">Unlike</string>
+    <string name="playlist_like">Like</string>
+    <!-- %1$s: a person's name. Under a song in a shared playlist. -->
+    <string name="playlist_added_by">added by %1$s</string>
+    <!-- %1$s: a song's name. -->
+    <string name="playlist_song_options">More options for %1$s</string>
+    <string name="playlist_removed">Removed “%1$s”</string>
+    <string name="playlist_remove_failed">Couldn’t remove “%1$s”</string>
+    <string name="playlist_restore_failed">Couldn’t put “%1$s” back</string>
+    <string name="playlist_move_failed">Couldn’t move “%1$s”</string>
+
+    <!-- Playlist page: no songs yet -->
+    <string name="playlist_empty_title">Let’s find something for your playlist</string>
+    <string name="playlist_search_to_add">Search songs to add</string>
+
+    <!-- Playlist page: Recommended -->
+    <string name="playlist_recommended">Recommended</string>
+    <string name="playlist_recommended_detail">Based on what’s in this playlist</string>
+    <string name="playlist_suggested">Suggested songs</string>
+    <string name="playlist_suggested_detail">Popular right now</string>
+    <string name="playlist_refresh_recommendations">Refresh recommendations</string>
+    <!-- %1$s: a song's name; %2$s: the playlist's name. -->
+    <string name="playlist_add_song_to">Add %1$s to %2$s</string>
+    <string name="playlist_song_is_in">%1$s is in %2$s</string>
+    <!-- Where songs played from Recommended say they come from. -->
+    <string name="playlist_from_recommended">Recommended</string>
+
+    <!-- Playlist page: edit mode. %1$s and %2$s are where the drag handle and the red minus
+         icons go. -->
+    <string name="playlist_edit_hint">Drag %1$s to reorder. Tap %2$s to remove.</string>
+    <!-- %1$s: where the red minus icon goes. -->
+    <string name="playlist_edit_hint_remove_only">Tap %1$s to remove.</string>
+    <string name="playlist_description_hint">Add a description</string>
+    <string name="playlist_description">Description</string>
+    <string name="playlist_invite_link_switch">Invite link</string>
+    <string name="playlist_invite_link_detail">Anyone with the link can join and add songs</string>
+    <!-- %1$s: a song's name. -->
+    <string name="playlist_remove_song">Remove %1$s</string>
+    <string name="playlist_reorder_song">Reorder %1$s</string>
+    <string name="playlist_move_up">Move up</string>
+    <string name="playlist_move_down">Move down</string>
+
+    <!-- Song options sheet -->
+    <string name="playlist_play_next">Play next</string>
+    <string name="playlist_add_to_queue">Add to queue</string>
+    <string name="playlist_add_to_another">Add to another playlist</string>
+    <string name="playlist_go_to_album">Go to album</string>
+    <string name="playlist_go_to_artist">Go to artist</string>
+    <string name="playlist_remove_from_this">Remove from this playlist</string>
+
+    <!-- Playlist options sheet -->
+    <string name="playlist_edit">Edit playlist</string>
+    <string name="playlist_share">Share</string>
+    <string name="playlist_delete">Delete playlist</string>
+    <string name="playlist_leave">Leave playlist</string>
+    <!-- %1$s: the playlist's name. -->
+    <string name="playlist_delete_title">Delete “%1$s”?</string>
+    <string name="playlist_delete_everyone">It’s deleted for everyone in it, too.</string>
+    <string name="playlist_delete_confirm">Delete</string>
+
+    <!-- Add to a playlist sheet -->
+    <string name="playlist_add_to_title">Add to a playlist</string>
+    <string name="playlist_add_to_none">You don’t have any other playlists yet. Make one in Library with +.</string>
+    <string name="playlist_already_in_it">Already in it</string>
+
+    <!-- Add songs sheet -->
+    <string name="playlist_add_songs_title">Add songs</string>
+    <!-- %1$s: what was typed. -->
+    <string name="playlist_no_songs_found">No songs found for “%1$s”</string>
+</resources>
