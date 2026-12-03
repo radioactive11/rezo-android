@@ -18,6 +18,9 @@ okhttp = "5.5.1"
 coil = "3.6.3"
 media3 = "1.11.1"
 clerk = "1.5.1"
+junit = "4.13.2"
+robolectric = "4.18.1"
+roborazzi = "1.81.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -56,7 +59,16 @@ androidx-media3-session = { group = "androidx.media3", name = "media3-session", 
 # Sign-in (Google, Discord, email), the same Clerk instance as the website and iPhone app.
 clerk-android-api = { group = "com.clerk", name = "clerk-android-api", version.ref = "clerk" }
 
+# Tests on the computer (no phone): Robolectric stands in for Android, Roborazzi saves what a
+# composable draws as a PNG (see docs/architecture.md, "Checking how a screen looks").
+junit = { group = "junit", name = "junit", version.ref = "junit" }
+robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
+roborazzi = { group = "io.github.takahirom.roborazzi", name = "roborazzi", version.ref = "roborazzi" }
+roborazzi-compose = { group = "io.github.takahirom.roborazzi", name = "roborazzi-compose", version.ref = "roborazzi" }
+androidx-compose-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-test-junit4" }
+
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+roborazzi = { id = "io.github.takahirom.roborazzi", version.ref = "roborazzi" }

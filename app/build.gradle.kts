@@ -2,6 +2,8 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
+    // Screenshots of composables from tests on the computer: ./gradlew :app:recordRoborazziDebug
+    alias(libs.plugins.roborazzi)
 }
 
 // The version people see (1.2.0) and the build number Android uses to tell which copy is newer.
@@ -64,6 +66,20 @@ android {
     buildFeatures {
         compose = true
     }
+
+    testOptions {
+        unitTests {
+            // Tests run on the computer with Robolectric standing in for Android. They need the app's
+            // resources (strings, icons, the Geist font) to draw screens.
+            isIncludeAndroidResources = true
+            all {
+                // Draw with Android's real graphics code, so screenshots look like the phone's.
+                it.systemProperty("robolectric.graphicsMode", "NATIVE")
+                it.systemProperty("robolectric.pixelCopyRenderMode", "hardware")
+                it.maxHeapSize = "2g"
+            }
+        }
+    }
 }
 
 dependencies {
@@ -96,4 +112,11 @@ dependencies {
     implementation(libs.androidx.media3.session)
 
     implementation(libs.clerk.android.api)
+
+    testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.roborazzi)
+    testImplementation(libs.roborazzi.compose)
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.compose.ui.test.junit4)
 }

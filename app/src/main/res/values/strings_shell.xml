@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Text in the app frame (ui/shell): the navigation bar and the stand-in screens. -->
+<resources>
+    <string name="shell_tab_home">Home</string>
+    <string name="shell_tab_search">Search</string>
+    <string name="shell_tab_library">Library</string>
+
+    <!-- Stand-in screens, shown until each screen is built. -->
+    <string name="shell_placeholder_note">This screen isn’t built yet.</string>
+    <string name="shell_placeholder_try">Try opening a page</string>
+    <string name="shell_placeholder_close">Close</string>
+</resources>

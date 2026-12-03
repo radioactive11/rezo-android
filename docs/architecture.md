@@ -64,3 +64,37 @@ export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"  
 export ANDROID_HOME="$HOME/Library/Android/sdk"
 ./gradlew :app:assembleDebug
 ```
+
+## Checking how a screen looks
+
+No phone needed: tests in `app/src/test` can draw any composable to a PNG on the computer
+(Robolectric stands in for Android 17, Roborazzi saves the picture). It's a Pixel 7-sized phone
+(411 × 914dp, saved at 822 × 1828 pixels) in Rezo's theme, with the Geist font and the real icons.
+Covers are made-up gradients, since there's no network.
+
+1. Add a test with `ScreenshotRule` (in `app/src/test/.../screenshots/`, see `ShellScreenshots.kt`):
+
+   ```kotlin
+   @RunWith(RobolectricTestRunner::class)
+   @GraphicsMode(GraphicsMode.Mode.NATIVE)
+   class AlbumScreenshots {
+       @get:Rule val screenshots = ScreenshotRule()
+
+       @Test fun loaded() = screenshots.captureScreen("album_loaded") { AlbumContent(sampleAlbum, ...) }
+   }
+   ```
+
+   Draw the `XContent` composable with sample data (not `XScreen`, which needs the server).
+   `LocalNavigator` and `LocalToaster` work inside. One capture per test.
+
+2. Run (with `JAVA_HOME` and `ANDROID_HOME` set as in Building):
+
+   ```
+   ./gradlew :app:recordRoborazziDebug --tests '*AlbumScreenshots*'
+   ```
+
+   Leave out `--tests` to run every test. The first run downloads Android 17 for Robolectric (about
+   240 MB, once); after that a run takes under a minute.
+
+3. The pictures are in `app/build/outputs/roborazzi/`, named after the capture (`album_loaded.png`).
+   They aren't saved in git.
