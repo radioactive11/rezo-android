@@ -1,7 +1,7 @@
 package com.radioactive11.rezo
 
 import androidx.compose.animation.Crossfade
-import androidx.compose.foundation.background
+import androidx.compose.material3.Surface
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
@@ -46,7 +46,9 @@ fun RezoApp() {
             }
         }
 
-        Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        // A Surface, not a plain Box: it also makes text white by default (onBackground), as the
+        // screenshot tests' frame does. Without it, text with no colour of its own comes out black.
+        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             Crossfade(targetState = stage, animationSpec = Motion.rezo(500), label = "signed in") { now ->
                 when (now) {
                     Stage.Loading -> Unit
