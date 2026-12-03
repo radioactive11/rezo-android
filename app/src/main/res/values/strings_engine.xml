@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Words the music engine and the library say themselves: the short notices over the bottom of
+     the screen, and names it gives things. The same copy as the iPhone app. -->
+<resources>
+    <!-- People and lists -->
+    <string name="engine_person_you">You</string>
+    <string name="engine_person_someone">Someone</string>
+    <string name="engine_liked_songs">Liked songs</string>
+
+    <!-- The player -->
+    <string name="engine_play_failed">We couldn’t play this song.</string>
+    <string name="engine_playing_next">Playing next</string>
+    <string name="engine_added_to_queue">Added to queue</string>
+    <string name="engine_end_of_list">That’s the end of the list</string>
+    <string name="engine_moved_to_top">Moved to the top</string>
+    <string name="engine_sleep_off">Sleep timer off</string>
+    <string name="engine_sleep_end_of_song">Music stops after this song</string>
+    <!-- %1$s: one of the sleep timer's times below ("30 minutes"). -->
+    <string name="engine_sleep_in">Music stops in %1$s</string>
+    <string name="engine_sleep_15">15 minutes</string>
+    <string name="engine_sleep_30">30 minutes</string>
+    <string name="engine_sleep_60">1 hour</string>
+    <string name="engine_sleep_song">End of song</string>
+
+    <!-- The library -->
+    <string name="engine_update_failed">Couldn’t update. Try again.</string>
+    <!-- %1$s: an artist's name. -->
+    <string name="engine_following">Following %1$s</string>
+    <string name="engine_follow_failed">We couldn’t follow %1$s right now</string>
+    <string name="engine_pinned">Pinned to the top</string>
+    <string name="engine_unpinned">Unpinned</string>
+    <!-- %1$s: a playlist's name. -->
+    <string name="engine_created">Created “%1$s”</string>
+    <string name="engine_create_failed">Couldn’t create the playlist. Try again.</string>
+    <string name="engine_playlist_limit">That’s the limit for playlists. Delete one to make room.</string>
+    <string name="engine_deleted">Deleted “%1$s”</string>
+    <string name="engine_left">Left “%1$s”</string>
+    <string name="engine_now_collaborative">“%1$s” is collaborative</string>
+    <string name="engine_new_link">New link created</string>
+    <string name="engine_link_off">Invite link turned off</string>
+    <!-- %1$s: a person's name. -->
+    <string name="engine_member_removed">%1$s removed</string>
+    <string name="engine_added_to">Added to %1$s</string>
+    <!-- %1$d: how many songs (always more than one); %2$s: a playlist's name. -->
+    <plurals name="engine_added_many_to">
+        <item quantity="one">Added %1$d song to %2$s</item>
+        <item quantity="other">Added %1$d songs to %2$s</item>
+    </plurals>
+    <string name="engine_already_in">Already in %1$s</string>
+    <!-- %1$s: a song's name. -->
+    <string name="engine_cant_add_song">%1$s can’t be added yet</string>
+    <string name="engine_cant_add_songs">These songs can’t be added yet</string>
+</resources>
