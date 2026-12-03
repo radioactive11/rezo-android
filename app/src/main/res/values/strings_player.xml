@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Text in the mini player, Now Playing and the queue (ui/player). The same copy as the iPhone
+     app where it has one. -->
+<resources>
+    <!-- Playback controls (button labels for TalkBack) -->
+    <string name="player_play">Play</string>
+    <string name="player_pause">Pause</string>
+    <string name="player_loading">Loading</string>
+    <string name="player_try_again">Try again</string>
+    <string name="player_next">Next</string>
+    <string name="player_previous">Previous</string>
+    <string name="player_open">Open player</string>
+    <string name="player_close">Close</string>
+    <string name="player_shuffle_on">Shuffle on</string>
+    <string name="player_shuffle_off">Shuffle off</string>
+    <string name="player_repeat_off">Repeat off</string>
+    <string name="player_repeat_all">Repeat all</string>
+    <string name="player_repeat_one">Repeat one</string>
+
+    <!-- "PREVIEW": only Apple's 30-second clip is playing, because the full song couldn't load. -->
+    <string name="player_preview">Preview</string>
+    <string name="player_preview_description">Preview only</string>
+
+    <!-- The mini player as one element for TalkBack: "Now playing, Kill Bill by SZA, paused, 0:48 of 2:33". -->
+    <string name="player_mini_description">Now playing, %1$s by %2$s</string>
+    <string name="player_state_playing">playing</string>
+    <string name="player_state_paused">paused</string>
+    <string name="player_state_loading">loading</string>
+    <string name="player_state_failed">couldn’t play</string>
+    <string name="player_state_preview">preview only</string>
+    <!-- "0:48 of 2:33" -->
+    <string name="player_time_of">%1$s of %2$s</string>
+
+    <!-- Now Playing -->
+    <string name="player_playing_from">Playing from</string>
+    <string name="player_your_queue">Your queue</string>
+    <string name="player_suggestions">Autoplay · similar songs</string>
+    <string name="player_like">Like</string>
+    <string name="player_liked">Added to Liked songs</string>
+    <string name="player_unliked">Removed from Liked songs</string>
+    <string name="player_seek">Seek</string>
+    <!-- Time left in the song: "−2:41". -->
+    <string name="player_remaining">−%1$s</string>
+    <string name="player_unknown_time">–:––</string>
+    <string name="player_lyrics">Lyrics</string>
+    <string name="player_no_lyrics">Lyrics aren’t available for this song</string>
+    <string name="player_output">Play on another device</string>
+    <string name="player_share">Share</string>
+    <string name="player_share_song">Share song</string>
+    <!-- The message shared with a song's link: "Kill Bill · SZA". -->
+    <string name="player_share_text">%1$s · %2$s</string>
+    <string name="player_up_next">Up next</string>
+    <string name="player_go_to_album">Go to album</string>
+    <string name="player_go_to_artist">Go to artist</string>
+    <string name="player_opens_artist">Opens the artist’s page</string>
+    <string name="player_opens_album">Opens the album</string>
+    <string name="player_sleep_timer">Sleep timer</string>
+    <!-- "Sleep timer · 15 minutes" -->
+    <string name="player_sleep_timer_set">Sleep timer · %1$s</string>
+    <string name="player_sleep_turn_off">Turn off</string>
+    <!-- The bar at the bottom of Now Playing -->
+    <string name="player_up_next_play">Play %1$s next</string>
+    <string name="player_shuffling">Shuffling %1$s</string>
+    <string name="player_finding_more">Finding similar songs…</string>
+    <string name="player_end_of_list">That’s the end of the list</string>
+    <string name="player_open_queue">Open the queue</string>
+
+    <!-- The queue sheet -->
+    <plurals name="player_queue_songs">
+        <item quantity="one">%d song</item>
+        <item quantity="other">%d songs</item>
+    </plurals>
+    <!-- "12 songs · 41 min" -->
+    <string name="player_queue_summary">%1$s · %2$d min</string>
+    <string name="player_queue_now_playing">Now playing</string>
+    <string name="player_queue_yours">In your queue</string>
+    <string name="player_queue_clear">Clear</string>
+    <string name="player_queue_empty">Songs you add with “Play next” or “Add to queue” show up here.</string>
+    <string name="player_queue_next_from">Next from %1$s</string>
+    <string name="player_queue_your_picks">your picks</string>
+    <string name="player_queue_end">End of %1$s.</string>
+    <string name="player_queue_end_autoplay">End of %1$s. Similar songs play after this.</string>
+    <string name="player_queue_autoplay">Autoplay</string>
+    <string name="player_queue_autoplay_detail">Plays similar songs when the list ends</string>
+    <string name="player_queue_shuffle">Shuffle</string>
+    <string name="player_queue_repeat">Repeat</string>
+    <string name="player_queue_remove">Remove %1$s from your queue</string>
+    <string name="player_queue_promote">Add %1$s to your queue</string>
+    <string name="player_queue_removed">Removed from queue</string>
+    <string name="player_queue_move_up">Move up</string>
+    <string name="player_queue_move_down">Move down</string>
+    <string name="player_queue_remove_action">Remove</string>
+</resources>
