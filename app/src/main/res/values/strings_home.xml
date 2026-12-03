@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Text on the Home tab (ui/home). -->
+<resources>
+    <!-- Top bar -->
+    <string name="home_title">Home</string>
+    <string name="home_activity">Activity</string>
+    <string name="home_activity_soon">Activity is coming soon</string>
+
+    <!-- Your artists -->
+    <string name="home_your_artists">Your artists</string>
+    <string name="home_following_soon">Your following list is coming soon</string>
+    <string name="home_follow_title">You’re not following anyone yet</string>
+    <string name="home_follow_message">Pick a few artists and we’ll build your home around them.</string>
+    <string name="home_pick_artists">Pick artists</string>
+    <string name="home_pick_artists_soon">Picking artists is coming soon</string>
+
+    <!-- Songs: the chart, or the tapped artist's top songs -->
+    <string name="home_trending">Trending</string>
+    <string name="home_top_songs">Top songs</string>
+    <!-- Where the songs play from, as the player shows it. %1$s: the artist. -->
+    <string name="home_top_songs_of">Top songs · %1$s</string>
+    <!-- Read out by TalkBack for the chip that closes an artist's top songs. %1$s: the artist. -->
+    <string name="home_close_artist">Close %1$s’s top songs and go back to Trending</string>
+    <string name="home_charts_unavailable">Charts aren’t available right now. Try again in a bit.</string>
+    <string name="home_top_songs_unavailable">Top songs aren’t available right now.</string>
+    <string name="home_no_songs">No songs to show yet.</string>
+    <!-- Read out by TalkBack for a top-3 card. %1$d: its rank, %2$s: the song, %3$s: the artist. -->
+    <string name="home_play_song">Play number %1$d, %2$s by %3$s</string>
+    <string name="home_pause_song">Pause number %1$d, %2$s by %3$s</string>
+    <string name="home_loading_songs">Loading songs</string>
+
+    <!-- Genres -->
+    <string name="home_genres">Genres</string>
+    <string name="home_all_genres">All genres</string>
+
+    <!-- Home couldn't load -->
+    <string name="home_failed_title">Home didn’t load</string>
+</resources>
