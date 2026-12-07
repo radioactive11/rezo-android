@@ -204,6 +204,8 @@ fun HomeContent(
                                 onClearArtist = onClearArtist,
                                 onPlay = onPlay,
                                 onSongLongClick = onSongLongClick,
+                                // Still while Now Playing covers Home.
+                                motionPlaying = !navigator.isNowPlayingOpen,
                                 modifier = Modifier.padding(top = SectionGap),
                             )
                         }
@@ -274,6 +276,7 @@ private fun SongsSection(
     onClearArtist: () -> Unit,
     onPlay: (songs: List<RankedSong>, index: Int) -> Unit,
     onSongLongClick: ((Track) -> Unit)?,
+    motionPlaying: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val reduceMotion = rememberReduceMotion()
@@ -299,6 +302,8 @@ private fun SongsSection(
                     isPlaying = isPlaying,
                     onPlay = { index -> onPlay(songs.songs, index) },
                     onLongClick = onSongLongClick,
+                    motion = state.motion,
+                    motionPlaying = motionPlaying,
                     modifier = Modifier.fillMaxWidth(),
                 )
             }

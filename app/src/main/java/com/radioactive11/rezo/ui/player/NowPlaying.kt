@@ -63,6 +63,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -99,6 +100,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.radioactive11.rezo.AppGraph
 import com.radioactive11.rezo.R
+import com.radioactive11.rezo.data.catalog.Catalog
 import com.radioactive11.rezo.data.model.Track
 import com.radioactive11.rezo.player.LyricsState
 import com.radioactive11.rezo.player.PlaybackStatus
@@ -110,6 +112,7 @@ import com.radioactive11.rezo.ui.components.Artwork
 import com.radioactive11.rezo.ui.components.ArtworkShape
 import com.radioactive11.rezo.ui.components.BarIconButton
 import com.radioactive11.rezo.ui.components.LocalToaster
+import com.radioactive11.rezo.ui.components.MotionArtwork
 import com.radioactive11.rezo.ui.components.PreviewArtwork
 import com.radioactive11.rezo.ui.components.rememberHaptics
 import com.radioactive11.rezo.ui.player.lyrics.LyricsView
@@ -239,6 +242,12 @@ private fun NowPlayingScreen(onClose: () -> Unit, modifier: Modifier = Modifier)
     }
     val track = state.track
     LaunchedEffect(track?.id) { track?.let { likes.want(it.id) } }
+    // The album's moving covers, looked up as each song comes on (Catalog keeps them for the
+    // session, so going back to an album is instant).
+    val albumId = track?.albumId
+    val motion by produceState<Catalog.MotionCovers?>(null, albumId) {
+        value = albumId?.let { AppGraph.catalog.motionCovers(it) }
+    }
 
     val noLyrics = stringResource(R.string.player_no_lyrics)
     val likedText = stringResource(R.string.player_liked)
@@ -253,6 +262,7 @@ private fun NowPlayingScreen(onClose: () -> Unit, modifier: Modifier = Modifier)
         hasLyrics = hasLyrics,
         lyricsOn = lyricsOn,
         queueOpen = showQueue,
+        motion = motion,
         modifier = modifier,
         actions = NowPlayingActions(
             onClose = onClose,
@@ -316,7 +326,8 @@ class NowPlayingActions(
 /**
  * Draws Now Playing for [state] and [queue]. [position] gives the seconds into the song and is
  * read while drawing. [hasLyrics] is false when the song has none (the Lyrics button dims);
- * [lyricsOn] shows them over the blurred cover.
+ * [lyricsOn] shows them over the blurred cover. [motion]: the album's moving covers, when it has
+ * them; they play over the still cover while the music plays.
  */
 @Composable
 fun NowPlayingContent(
@@ -329,6 +340,7 @@ fun NowPlayingContent(
     actions: NowPlayingActions,
     modifier: Modifier = Modifier,
     queueOpen: Boolean = false,
+    motion: Catalog.MotionCovers? = null,
 ) {
     val track = state.track
     BoxWithConstraints(modifier.fillMaxSize().background(Background)) {
@@ -351,6 +363,7 @@ fun NowPlayingContent(
                 source = playingFrom(queue),
                 liked = liked,
                 showLyrics = showLyrics,
+                motion = motion,
                 actions = actions,
                 modifier = if (short) {
                     Modifier.fillMaxWidth().height(320.dp)
@@ -387,7 +400,9 @@ private val Background = Palette.gray950
 
 private val MAX_CONTROLS_WIDTH = 560.dp
 
-// The cover, edge to edge, with the top bar over it and the title over its bottom. With lyrics on
+// The cover, edge to edge, with the top bar over it and the title over its bottom. When the album
+// has a moving cover, it plays over the still one in time with the music: the tall version when
+// the space is clearly taller than wide (a long phone), the square one otherwise. With lyrics on
 // it blurs, darkens and grows a little, and the lyrics fade in over it.
 @Composable
 private fun Cover(
@@ -396,13 +411,13 @@ private fun Cover(
     source: String,
     liked: Boolean,
     showLyrics: Boolean,
+    motion: Catalog.MotionCovers?,
     actions: NowPlayingActions,
     modifier: Modifier = Modifier,
 ) {
     val density = LocalDensity.current
     val blur by animateFloatAsState(if (showLyrics) 1f else 0f, tween(550, easing = Motion.EaseOut), label = "lyrics blur")
     Box(modifier.clipToBounds()) {
-        // TODO: play the album's moving cover over this with MotionArtwork (ui/components/MotionArtwork.kt).
         AnimatedContent(
             targetState = track,
             contentKey = { it.id },
@@ -410,11 +425,17 @@ private fun Cover(
             modifier = Modifier.matchParentSize(),
             label = "cover",
         ) { shown ->
-            Artwork(
-                url = shown.image,
+            // Only this song's album's covers: right after a change they can still be the last
+            // album's for a moment.
+            val covers = motion?.takeIf { it.albumId == shown.albumId }
+            MotionArtwork(
+                videoUrl = covers?.square,
+                tallVideoUrl = covers?.tall,
+                imageUrl = shown.image,
                 contentDescription = null,
+                playing = state.isPlaying,
                 shape = ArtworkShape.Square,
-                pixels = 1200,
+                imagePixels = 1200,
                 modifier = Modifier
                     .fillMaxSize()
                     .graphicsLayer {

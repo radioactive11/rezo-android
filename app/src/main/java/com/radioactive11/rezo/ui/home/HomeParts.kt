@@ -55,14 +55,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.radioactive11.rezo.R
+import com.radioactive11.rezo.data.catalog.Catalog
 import com.radioactive11.rezo.data.model.Artist
 import com.radioactive11.rezo.data.model.Genre
 import com.radioactive11.rezo.data.model.RankedSong
 import com.radioactive11.rezo.data.model.Track
 import com.radioactive11.rezo.ui.components.ArtistTile
-import com.radioactive11.rezo.ui.components.Artwork
 import com.radioactive11.rezo.ui.components.ArtworkShape
 import com.radioactive11.rezo.ui.components.GenreTile
+import com.radioactive11.rezo.ui.components.MotionArtwork
 import com.radioactive11.rezo.ui.components.Shelf
 import com.radioactive11.rezo.ui.components.Skeleton
 import com.radioactive11.rezo.ui.components.TrackRow
@@ -194,7 +195,8 @@ private fun ClearArtistChip(name: String, onClick: () -> Unit) {
 
 // The songs themselves: the top three as big cards you can swipe through, then rows down to #10.
 // [onPlay] gets the song's place in [songs]. The song that's on is marked: a pause button (on a
-// card) or an orange title and moving bars (in a row).
+// card) or an orange title and moving bars (in a row). [motion]: moving covers by album id, played
+// on the cards; [motionPlaying] false holds them still (Now Playing is covering Home).
 @Composable
 internal fun SongList(
     songs: List<RankedSong>,
@@ -203,6 +205,8 @@ internal fun SongList(
     onPlay: (Int) -> Unit,
     onLongClick: ((Track) -> Unit)?,
     modifier: Modifier = Modifier,
+    motion: Map<String, Catalog.MotionCovers> = emptyMap(),
+    motionPlaying: Boolean = true,
 ) {
     val cards = songs.take(HomeState.CARD_COUNT)
     val rows = songs.drop(HomeState.CARD_COUNT)
@@ -215,6 +219,8 @@ internal fun SongList(
                         song = song,
                         current = song.id == nowPlayingId,
                         isPlaying = isPlaying,
+                        motion = song.track.albumId?.let(motion::get),
+                        motionPlaying = motionPlaying,
                         onClick = { onPlay(i) },
                         onLongClick = onLongClick?.let { { it(song.track) } },
                         modifier = Modifier.width(width),
@@ -251,14 +257,16 @@ private val RankStyle
         lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both),
     )
 
-// One of the top three: full-bleed cover, its rank large in the corner, the title and artist at the
-// bottom, and a play button. The button turns orange on the song that's on, with pause while it
-// plays.
+// One of the top three: full-bleed cover (moving, when its album has a moving cover), its rank
+// large in the corner, the title and artist at the bottom, and a play button. The button turns
+// orange on the song that's on, with pause while it plays.
 @Composable
 private fun TrendCard(
     song: RankedSong,
     current: Boolean,
     isPlaying: Boolean,
+    motion: Catalog.MotionCovers?,
+    motionPlaying: Boolean,
     onClick: () -> Unit,
     onLongClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
@@ -280,9 +288,12 @@ private fun TrendCard(
                 role = Role.Button
             },
     ) {
-        Artwork(
-            url = song.track.image,
+        MotionArtwork(
+            videoUrl = motion?.square,
+            tallVideoUrl = motion?.tall,
+            imageUrl = song.track.image,
             contentDescription = null,
+            playing = motionPlaying,
             shape = ArtworkShape.Square,
             placeholderColor = Palette.gray850,
             modifier = Modifier.matchParentSize(),

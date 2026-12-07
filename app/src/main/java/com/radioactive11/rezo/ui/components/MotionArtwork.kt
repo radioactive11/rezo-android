@@ -9,6 +9,7 @@ import androidx.annotation.OptIn
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -16,6 +17,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -49,8 +51,10 @@ import androidx.media3.datasource.cache.CacheDataSource
 import androidx.media3.datasource.cache.LeastRecentlyUsedCacheEvictor
 import androidx.media3.datasource.cache.SimpleCache
 import androidx.media3.exoplayer.DefaultLoadControl
+import androidx.media3.exoplayer.ExoPlaybackException
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.RenderersFactory
+import androidx.media3.exoplayer.mediacodec.MediaCodecDecoderException
 import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.video.MediaCodecVideoRenderer
@@ -59,7 +63,9 @@ import com.radioactive11.rezo.ui.theme.Palette
 import com.radioactive11.rezo.ui.theme.Spacing
 import com.radioactive11.rezo.ui.theme.rememberReduceMotion
 import java.io.File
+import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.roundToInt
+import kotlin.math.sqrt
 
 /**
  * A cover that can move (the iPhone app's MotionArtwork): a short, silent, looping video (an
@@ -68,6 +74,9 @@ import kotlin.math.roundToInt
  * leaves the still. Both fill whatever size they're given, cropping the edges.
  *
  * - [videoUrl]: the HLS (or MP4) link; null shows only the still.
+ * - [tallVideoUrl]: an album's tall (3:4) moving cover, when it has one. With both, it plays the
+ *   one that loses less to cropping in the space it's given: the tall one in a space clearly taller
+ *   than wide (Now Playing on a long phone), the square one otherwise.
  * - [imageUrl]: the still, as for [Artwork] (sized automatically, or at [imagePixels]).
  * - [playing]: false pauses the video, for callers that know better than the screen: Now Playing
  *   following the music, a page whose header has scrolled away.
@@ -85,6 +94,7 @@ fun MotionArtwork(
     imageUrl: String?,
     contentDescription: String?,
     modifier: Modifier = Modifier,
+    tallVideoUrl: String? = null,
     playing: Boolean = true,
     shape: Shape = ArtworkShape.Square,
     imagePixels: Int? = null,
@@ -94,7 +104,7 @@ fun MotionArtwork(
     val reduceMotion = rememberReduceMotion()
     val motionAllowed = rememberMotionAllowed()
     val moves = !LocalInspectionMode.current && !reduceMotion && motionAllowed
-    Box(modifier.clip(shape)) {
+    BoxWithConstraints(modifier.clip(shape)) {
         Artwork(
             url = imageUrl,
             contentDescription = contentDescription,
@@ -104,17 +114,37 @@ fun MotionArtwork(
             fallbackIcon = fallbackIcon,
             placeholderColor = placeholderColor,
         )
-        if (videoUrl != null && moves) {
+        val shapeOfSpace = if (constraints.hasBoundedWidth && constraints.hasBoundedHeight && maxHeight > 0.dp) {
+            maxWidth / maxHeight
+        } else {
+            1f
+        }
+        val url = pickVideo(square = videoUrl, tall = tallVideoUrl, shapeOfSpace = shapeOfSpace)
+        if (url != null && moves) {
             // A new link starts a new player.
-            key(videoUrl) {
-                LoopingVideo(url = videoUrl, playing = playing, modifier = Modifier.matchParentSize())
+            key(url) {
+                LoopingVideo(url = url, playing = playing, modifier = Modifier.matchParentSize())
             }
         }
     }
 }
 
+// Of an album's two moving covers, the one that keeps more of itself when cropped to fill a space
+// of [shapeOfSpace] (width over height). In a space between square and 3:4, the square video loses
+// its sides and the tall one its top and bottom. They lose the same amount at a width of √(3/4) of
+// the height (about 7:6 tall), so the tall one is picked for anything taller than that.
+private fun pickVideo(square: String?, tall: String?, shapeOfSpace: Float): String? = when {
+    square == null -> tall
+    tall == null -> square
+    shapeOfSpace < TALL_SWITCH -> tall
+    else -> square
+}
+
+private val TALL_SWITCH = sqrt(3f / 4f)
+
 // The video itself: a TextureView (unlike a SurfaceView it clips, fades and moves with the
 // composables around it) showing a muted ExoPlayer, cropped to fill like the still.
+@OptIn(UnstableApi::class)
 @Composable
 private fun LoopingVideo(url: String, playing: Boolean, modifier: Modifier) {
     val context = LocalContext.current
@@ -125,8 +155,10 @@ private fun LoopingVideo(url: String, playing: Boolean, modifier: Modifier) {
     var failed by remember { mutableStateOf(false) }
     // Width over height, once the video says (0 until then).
     var aspect by remember { mutableFloatStateOf(0f) }
+    // Goes up each time a decoder breaks and the video starts again with another one.
+    var attempt by remember { mutableIntStateOf(0) }
 
-    DisposableEffect(url) {
+    DisposableEffect(url, attempt) {
         val created = MotionPlayer.create(context, url)
         val listener = object : Player.Listener {
             override fun onRenderedFirstFrame() {
@@ -139,10 +171,19 @@ private fun LoopingVideo(url: String, playing: Boolean, modifier: Modifier) {
                 }
             }
 
-            // A video that can't play leaves the still. It isn't tried again until the cover is
-            // shown afresh.
+            // When the phone's video decoder breaks partway (the emulator's own H.264 decoder does
+            // with Apple's videos), it's left out and the video starts again with the next one,
+            // usually Android's software decoder. Anything else, or a decoder breaking again,
+            // leaves the still. It isn't tried again until the cover is shown afresh.
             override fun onPlayerError(error: PlaybackException) {
-                failed = true
+                val decoder = ((error as? ExoPlaybackException)?.cause as? MediaCodecDecoderException)?.codecInfo?.name
+                if (decoder != null && attempt < MAX_DECODER_RETRIES) {
+                    MotionPlayer.leaveOut(decoder)
+                    firstFrame = false
+                    attempt++
+                } else {
+                    failed = true
+                }
             }
         }
         created.addListener(listener)
@@ -174,13 +215,17 @@ private fun LoopingVideo(url: String, playing: Boolean, modifier: Modifier) {
             .clipToBounds()
             .onVisibilityChanged(minFractionVisible = 0.01f) { visible -> onScreen = visible },
     ) {
-        AndroidView(
-            factory = { viewContext -> TextureView(viewContext).also(current::setVideoTextureView) },
-            onRelease = current::clearVideoTextureView,
-            modifier = Modifier
-                .cropToFill(aspect)
-                .graphicsLayer { this.alpha = alpha },
-        )
+        // A new view for each player: the view is only handed to the player it was made with, so
+        // a player made again (after a decoder broke) needs its own.
+        key(current) {
+            AndroidView(
+                factory = { viewContext -> TextureView(viewContext).also(current::setVideoTextureView) },
+                onRelease = current::clearVideoTextureView,
+                modifier = Modifier
+                    .cropToFill(aspect)
+                    .graphicsLayer { this.alpha = alpha },
+            )
+        }
     }
 }
 
@@ -224,8 +269,23 @@ private fun rememberMotionAllowed(): Boolean {
 
 private const val VIDEO_FADE_MILLIS = 600
 
+// How many broken decoders a cover gets past before settling for the still.
+private const val MAX_DECODER_RETRIES = 2
+
 @OptIn(UnstableApi::class)
 private object MotionPlayer {
+    // Decoders that broke while playing a moving cover, by name. Covers made afterwards (for the
+    // rest of the session) skip them and use the next decoder Android offers.
+    private val brokenDecoders: MutableSet<String> = ConcurrentHashMap.newKeySet()
+
+    fun leaveOut(decoder: String) {
+        brokenDecoders += decoder
+    }
+
+    private val workingDecoders = MediaCodecSelector { mimeType, secure, tunneling ->
+        MediaCodecSelector.DEFAULT.getDecoderInfos(mimeType, secure, tunneling).filter { it.name !in brokenDecoders }
+    }
+
     // Moving covers loop for as long as a page is open, and come back on every visit, so their
     // pieces are kept on the phone (up to 64 MB, oldest dropped first) rather than downloaded again
     // on every loop. One cache for the whole app, as the cache can only be opened once.
@@ -247,7 +307,7 @@ private object MotionPlayer {
         val videoOnly = RenderersFactory { handler, videoListener, _, _, _ ->
             arrayOf(
                 MediaCodecVideoRenderer.Builder(app)
-                    .setMediaCodecSelector(MediaCodecSelector.DEFAULT)
+                    .setMediaCodecSelector(workingDecoders)
                     .setEnableDecoderFallback(true)
                     .setEventHandler(handler)
                     .setEventListener(videoListener)

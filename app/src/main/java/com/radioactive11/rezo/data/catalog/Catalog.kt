@@ -45,8 +45,9 @@ class Catalog(private val api: RezoApi, private val scope: CoroutineScope) {
 
     // MARK: Albums' moving covers (the iPhone app's AlbumMotion)
 
-    // An album's HLS moving covers: the square one, and the tall (3:4) one made for a lock screen.
-    data class MotionCovers(val square: String?, val tall: String?)
+    // An album's HLS moving covers: the square one, and the tall (3:4) one. Either can be missing.
+    // MotionArtwork picks whichever suits the space it fills.
+    data class MotionCovers(val albumId: String, val square: String?, val tall: String?)
 
     private val motion = mutableMapOf<String, MotionCovers>()
 
@@ -54,10 +55,13 @@ class Catalog(private val api: RezoApi, private val scope: CoroutineScope) {
     // remembered, so it's tried again next time).
     suspend fun motionCovers(albumId: String): MotionCovers? = withContext(Dispatchers.Main.immediate) {
         motion[albumId] ?: runCatchingApi { api.albumDetails(albumId) }?.let { details ->
-            MotionCovers(details.animImage?.ifEmpty { null }, details.animImageTall?.ifEmpty { null })
+            MotionCovers(albumId, playableLink(details.animImage), playableLink(details.animImageTall))
                 .also { motion[albumId] = it }
         }
     }
+
+    // Links still holding an Apple template's "{…}" can't load, so they count as missing.
+    private fun playableLink(link: String?): String? = link?.takeIf { it.isNotEmpty() && '{' !in it }
 
     // The album's square moving cover, or null when it has none.
     suspend fun motionUrl(albumId: String): String? = motionCovers(albumId)?.square

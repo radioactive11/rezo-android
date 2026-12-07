@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.radioactive11.rezo.AppGraph
 import com.radioactive11.rezo.R
 import com.radioactive11.rezo.data.api.ApiError
+import com.radioactive11.rezo.data.catalog.Catalog
 import com.radioactive11.rezo.data.library.LibraryPhase
 import com.radioactive11.rezo.data.model.Artist
 import com.radioactive11.rezo.data.model.Genre
@@ -60,6 +61,8 @@ data class HomeState(
     val selectedArtist: Artist? = null,
     // Each tapped artist's top songs, by artist id.
     val topSongs: Map<String, Loadable<List<RankedSong>>> = emptyMap(),
+    // The moving covers of the big cards' albums, by album id (looked up for the cards only).
+    val motion: Map<String, Catalog.MotionCovers> = emptyMap(),
     // Pull to refresh is spinning.
     val refreshing: Boolean = false,
 ) {
@@ -151,7 +154,9 @@ class HomeViewModel : ViewModel() {
             } catch (_: ApiError) {
                 return@launch setTopSongs(artist.id, Loadable.Failed)
             }
-            setTopSongs(artist.id, Loadable.Loaded(rankTopSongs(found, artist.amId)))
+            val songs = rankTopSongs(found, artist.amId)
+            setTopSongs(artist.id, Loadable.Loaded(songs))
+            loadMotion(songs)
         }
     }
 
@@ -185,6 +190,22 @@ class HomeViewModel : ViewModel() {
                     chartName = if (trending != null) trending.songsChartName?.ifEmpty { null } else state.chartName,
                     genres = genres ?: state.genres,
                 )
+            }
+        }
+        _state.value.chart?.let(::loadMotion)
+    }
+
+    // Looks up the moving covers of the big cards' albums, each once. An album without them (or
+    // whose look-up failed) just shows its still cover.
+    private fun loadMotion(songs: List<RankedSong>) {
+        val albumIds = songs.take(HomeState.CARD_COUNT).mapNotNull { it.track.albumId }.distinct()
+        for (albumId in albumIds) {
+            if (albumId in _state.value.motion) continue
+            viewModelScope.launch {
+                val covers = AppGraph.catalog.motionCovers(albumId) ?: return@launch
+                if (covers.square != null || covers.tall != null) {
+                    _state.update { it.copy(motion = it.motion + (albumId to covers)) }
+                }
             }
         }
     }
