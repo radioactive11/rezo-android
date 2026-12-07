@@ -58,6 +58,8 @@ androidx-media3-session = { group = "androidx.media3", name = "media3-session", 
 
 # Sign-in (Google, Discord, email), the same Clerk instance as the website and iPhone app.
 clerk-android-api = { group = "com.clerk", name = "clerk-android-api", version.ref = "clerk" }
+# Clerk's own login screens (AuthView), used as Rezo's login.
+clerk-android-ui = { group = "com.clerk", name = "clerk-android-ui", version.ref = "clerk" }
 
 # Tests on the computer (no phone): Robolectric stands in for Android, Roborazzi saves what a
 # composable draws as a PNG (see docs/architecture.md, "Checking how a screen looks").

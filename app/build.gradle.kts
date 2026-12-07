@@ -112,6 +112,7 @@ dependencies {
     implementation(libs.androidx.media3.session)
 
     implementation(libs.clerk.android.api)
+    implementation(libs.clerk.android.ui)
 
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
