@@ -112,6 +112,23 @@ class Auth(scope: CoroutineScope) {
     // then creates the session. Logging in without an account signs you up instead (and the other
     // way round).
     suspend fun signInWith(provider: SocialProvider): AuthResult {
+        if (provider == SocialProvider.GOOGLE) {
+            // Google: Android's own account picker (One Tap), no browser. It's quicker, and it
+            // avoids a Clerk bug where an instant Google answer in the browser gets dropped (see
+            // SignInReturnActivity). It needs Google's sign-in on the phone and this app registered
+            // in the Google Cloud project of Clerk's Google client (package name + signing key);
+            // where it can't run, the browser takes over below.
+            when (val oneTap = Clerk.auth.signInWithGoogleOneTap()) {
+                is ClerkResult.Success ->
+                    return if (oneTap.value.isComplete) AuthResult.Done else AuthResult.Failed(AuthFailure.INCOMPLETE)
+                is ClerkResult.Failure -> {
+                    if (oneTap.isUserCancel()) return AuthResult.Cancelled
+                    // Clerk's servers answered: a real sign-in failure, not One Tap being unavailable.
+                    if (oneTap.error != null) return failure(oneTap)
+                    Log.i(TAG, "Google One Tap unavailable, using the browser: ${oneTap.throwable?.javaClass?.simpleName}")
+                }
+            }
+        }
         val oauth = when (provider) {
             SocialProvider.GOOGLE -> OAuthProvider.GOOGLE
             SocialProvider.DISCORD -> OAuthProvider.DISCORD
@@ -144,9 +161,23 @@ class Auth(scope: CoroutineScope) {
         val recent = SystemClock.elapsedRealtime() - socialSignInStartedAt < RECOVERY_WINDOW_MS
         val signIn = Clerk.auth.currentSignIn
         if (!recent || Clerk.userFlow.value != null || signIn == null || signIn.status == SignIn.Status.COMPLETE) return
-        when (val reloaded = signIn.reload(rotatingTokenNonce = nonce)) {
-            is ClerkResult.Success -> Log.i(TAG, "Finished a sign-in Clerk had dropped: ${reloaded.value.status}")
-            is ClerkResult.Failure -> Log.w(TAG, "Couldn't finish a dropped sign-in: ${reloaded.code()}")
+        val finished = when (val reloaded = signIn.reload(rotatingTokenNonce = nonce)) {
+            is ClerkResult.Success -> reloaded.value
+            is ClerkResult.Failure -> {
+                Log.w(TAG, "Couldn't finish a dropped sign-in: ${reloaded.code()}")
+                return
+            }
+        }
+        // A finished sign-in has made a session, but nobody is signed in on the phone until that
+        // session is switched on, which Clerk's own flow does as its last step.
+        val sessionId = finished.createdSessionId ?: uri.getQueryParameter("created_session_id")
+        if (finished.status != SignIn.Status.COMPLETE || sessionId == null) {
+            Log.w(TAG, "A dropped sign-in didn't finish: ${finished.status}")
+            return
+        }
+        when (val active = Clerk.auth.setActive(sessionId)) {
+            is ClerkResult.Success -> Log.i(TAG, "Finished a sign-in Clerk had dropped")
+            is ClerkResult.Failure -> Log.w(TAG, "Couldn't switch on the new session: ${active.code()}")
         }
     }
 
@@ -233,6 +264,11 @@ class Auth(scope: CoroutineScope) {
     }
 
     private fun ClerkResult.Failure<ClerkErrorResponse>.code(): String? = error?.errors?.firstOrNull()?.code
+
+    // The person closed Google's account picker. Clerk reports that as its own (internal)
+    // CredentialFlowException.UserCancelled, so it's recognised by name.
+    private fun ClerkResult.Failure<ClerkErrorResponse>.isUserCancel(): Boolean =
+        throwable?.javaClass?.simpleName == "UserCancelled"
 
     // True once there's a session. Anything else needs a step this app doesn't ask for.
     private val OAuthResult.isComplete: Boolean
