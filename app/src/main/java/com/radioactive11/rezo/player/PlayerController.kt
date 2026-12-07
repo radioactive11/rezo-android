@@ -2,6 +2,7 @@ package com.radioactive11.rezo.player
 
 import android.app.Application
 import android.content.ComponentName
+import android.os.SystemClock
 import androidx.core.net.toUri
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
@@ -74,6 +75,7 @@ class PlayerController(
     private var error: String? = null
     private var onPreview = false
     private var elapsedSec = 0.0
+    private val smoothPosition = SmoothPosition()
     private var durationSec = 0.0
     private var findingMore = false
     private var sleepTimer: SleepTimer? = null
@@ -191,15 +193,28 @@ class PlayerController(
     fun seek(seconds: Double) {
         val target = maxOf(0.0, if (durationSec > 0) minOf(seconds, durationSec) else seconds)
         elapsedSec = target
+        smoothPosition.reset()
         if (exoLazy.isInitialized() && !fetching) exo.seekTo((target * 1000).toLong())
         publish()
     }
 
-    // How far into the song it is right now, read straight from the audio (smoother than
-    // `position`, for lyrics that follow along frame by frame).
+    // How far into the song it is right now, from the audio, moving smoothly from frame to frame
+    // (smoother than `position`, for lyrics that follow along frame by frame).
     fun currentPositionSec(): Double {
         val live = !fetching && status != PlaybackStatus.FAILED && exoHasTrack()
-        return if (live) maxOf(exo.currentPosition, 0L) / 1000.0 else elapsedSec
+        if (!live) {
+            smoothPosition.reset()
+            return elapsedSec
+        }
+        val ms = smoothPosition.at(
+            reportedMs = maxOf(exo.currentPosition, 0L),
+            playing = exo.isPlaying,
+            speed = exo.playbackParameters.speed,
+            nowNanos = SystemClock.elapsedRealtimeNanos(),
+        )
+        val seconds = ms / 1000.0
+        // Running ahead between updates mustn't carry it past the end.
+        return if (durationSec > 0) minOf(seconds, durationSec) else seconds
     }
 
     // ExoPlayer holds the song that's on (not the one before it, nor nothing).
