@@ -83,7 +83,7 @@ class ExploreActions(
  * cards, the charts as cards of their top three, and the genre tiles.
  *
  * Not here until the server has the data: new releases (the top playlists take their place),
- * regional charts and moods. Top playlists say so when tapped until their page is built.
+ * regional charts and moods.
  */
 internal fun LazyListScope.exploreFeed(state: ExploreState, playing: NowPlaying, actions: ExploreActions) {
     item(key = "explore-title", contentType = "title") {

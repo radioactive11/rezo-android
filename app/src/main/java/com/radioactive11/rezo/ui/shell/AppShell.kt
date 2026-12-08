@@ -56,7 +56,9 @@ import com.radioactive11.rezo.ui.artist.DiscographyScreen
 import com.radioactive11.rezo.ui.components.LocalToaster
 import com.radioactive11.rezo.ui.components.ToastHost
 import com.radioactive11.rezo.ui.components.Toaster
+import com.radioactive11.rezo.ui.home.FollowingScreen
 import com.radioactive11.rezo.ui.home.HomeScreen
+import com.radioactive11.rezo.ui.home.PickArtistsScreen
 import com.radioactive11.rezo.ui.library.LibraryScreen
 import com.radioactive11.rezo.ui.library.PlaylistScreen
 import com.radioactive11.rezo.ui.menus.ItemMenuHost
@@ -67,6 +69,7 @@ import com.radioactive11.rezo.ui.player.NowPlayingOverlay
 import com.radioactive11.rezo.ui.search.AllGenresScreen
 import com.radioactive11.rezo.ui.search.GenreScreen
 import com.radioactive11.rezo.ui.search.SearchScreen
+import com.radioactive11.rezo.ui.search.TopPlaylistScreen
 import com.radioactive11.rezo.ui.theme.Motion
 import com.radioactive11.rezo.ui.theme.Palette
 import com.radioactive11.rezo.ui.theme.Spacing
@@ -225,6 +228,9 @@ private val screens = entryProvider<NavKey> {
     entry<Route.Playlist> { PlaylistScreen(id = it.id, name = it.name, startEditing = it.edit) }
     entry<Route.Genre> { GenreScreen(id = it.id, name = it.name, imageUrl = it.imageUrl) }
     entry<Route.AllGenres> { AllGenresScreen() }
+    entry<Route.TopPlaylist> { TopPlaylistScreen(id = it.id, name = it.name) }
+    entry<Route.Following> { FollowingScreen() }
+    entry<Route.PickArtists> { PickArtistsScreen() }
 }
 
 // Material's "shared axis": the new page slides in a little from the side as it fades in, the old

@@ -49,4 +49,16 @@ sealed interface Route : NavKey {
     // Every genre's tile.
     @Serializable
     data object AllGenres : Route
+
+    // One of Apple's top playlists (Explore's big cards), by its Apple Music id. Read-only.
+    @Serializable
+    data class TopPlaylist(val id: String, val name: String? = null) : Route
+
+    // Everyone you follow (Home's "See all" next to Your artists).
+    @Serializable
+    data object Following : Route
+
+    // Pick artists to follow (Home's "Pick artists", while you follow no one).
+    @Serializable
+    data object PickArtists : Route
 }

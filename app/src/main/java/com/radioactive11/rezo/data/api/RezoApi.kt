@@ -24,6 +24,7 @@ import com.radioactive11.rezo.data.model.PlaylistSong
 import com.radioactive11.rezo.data.model.PlaylistSongPage
 import com.radioactive11.rezo.data.model.SongResult
 import com.radioactive11.rezo.data.model.StreamResult
+import com.radioactive11.rezo.data.model.TopPlaylist
 import com.radioactive11.rezo.data.model.TopSong
 import com.radioactive11.rezo.data.model.Track
 import com.radioactive11.rezo.data.model.Trending
@@ -122,6 +123,9 @@ class RezoApi(val client: ApiClient) {
 
     // GET /api/v1/trending: Apple's charts.
     suspend fun trending(): Trending = client.get("/api/v1/trending")
+
+    // GET /api/v1/trending/playlists?am_id=…: one top playlist and its songs.
+    suspend fun topPlaylist(amId: String): TopPlaylist = client.get("/api/v1/trending/playlists", "am_id" to amId)
 
     // GET /api/v1/genres: every genre, sorted by name.
     suspend fun genres(): List<Genre> = client.get<List<Genre>?>("/api/v1/genres").orEmpty()

@@ -289,9 +289,10 @@ class PlaylistActions(
     val onSuggestionLongClick: ((Track) -> Unit)? = null,
 )
 
-// The header's top: below the status bar and the top bar, with a little room.
+// The header's top: below the status bar and the top bar, with a little room. Top playlists' pages
+// (ui/search) share it, and the loading and message states below.
 @Composable
-private fun headerTop(): Dp = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 64.dp + Spacing.s4
+internal fun playlistHeaderTop(): Dp = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 64.dp + Spacing.s4
 
 /**
  * Draws a playlist's page from [state]: the page, or edit mode. [nowPlayingId] / [isPlaying] mark
@@ -310,14 +311,14 @@ fun PlaylistContent(
 ) {
     Box(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         when {
-            state.phase == PlaylistPhase.MISSING -> Message(state.title, actions.onBack) {
+            state.phase == PlaylistPhase.MISSING -> PlaylistMessage(state.title, actions.onBack) {
                 EmptyState(
                     title = stringResource(R.string.playlist_missing),
                     message = stringResource(R.string.playlist_missing_message),
                     icon = R.drawable.ic_library_music,
                 )
             }
-            state.phase == PlaylistPhase.FAILED -> Message(state.title, actions.onBack) {
+            state.phase == PlaylistPhase.FAILED -> PlaylistMessage(state.title, actions.onBack) {
                 ErrorState(title = stringResource(R.string.playlist_failed), onRetry = actions.onRetry)
             }
             state.playlist == null -> PlaylistLoading(state.title, actions.onBack)
@@ -329,17 +330,17 @@ fun PlaylistContent(
 
 // A message in the middle of the page, under a plain top bar.
 @Composable
-private fun Message(title: String, onBack: () -> Unit, content: @Composable () -> Unit) {
+internal fun PlaylistMessage(title: String, onBack: () -> Unit, content: @Composable () -> Unit) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { content() }
     DetailTopBar(title = title, onBack = onBack)
 }
 
 // Before anything's known: the name it was opened with, over grey shapes.
 @Composable
-private fun PlaylistLoading(title: String, onBack: () -> Unit) {
+internal fun PlaylistLoading(title: String, onBack: () -> Unit) {
     val label = stringResource(R.string.components_loading)
     Column(
-        Modifier.fillMaxSize().padding(top = headerTop()).semantics(mergeDescendants = true) { contentDescription = label },
+        Modifier.fillMaxSize().padding(top = playlistHeaderTop()).semantics(mergeDescendants = true) { contentDescription = label },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Skeleton(Modifier.size(240.dp), RoundedCornerShape(Radius.tile))
@@ -377,7 +378,7 @@ private fun PlaylistPage(
     val resources = LocalResources.current
     val fromHere = state.songs.any { it.amId == nowPlayingId }
     val playLabel = if (fromHere && isPlaying) stringResource(R.string.components_pause) else stringResource(R.string.playlist_play_spoken, state.title)
-    val top = headerTop()
+    val top = playlistHeaderTop()
 
     PullToRefreshBox(isRefreshing = state.refreshing, onRefresh = actions.onRefresh, modifier = Modifier.fillMaxSize()) {
         LazyColumn(state = list, contentPadding = PaddingValues(bottom = Spacing.s12), modifier = Modifier.fillMaxSize()) {
@@ -628,7 +629,7 @@ private fun PlaylistEditor(state: PlaylistUiState, actions: PlaylistActions) {
 
     LazyColumn(
         state = list,
-        contentPadding = PaddingValues(top = headerTop(), bottom = Spacing.s12),
+        contentPadding = PaddingValues(top = playlistHeaderTop(), bottom = Spacing.s12),
         modifier = Modifier.fillMaxSize(),
     ) {
         if (state.isMine) {

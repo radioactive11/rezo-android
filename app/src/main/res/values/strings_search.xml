@@ -48,12 +48,20 @@
     <string name="search_explore_failed_title">Explore couldn’t load</string>
     <string name="search_explore_failed">Explore couldn’t load. Check your connection and try again.</string>
     <string name="search_top_playlist">Top playlist</string>
-    <string name="search_playlists_soon">Playlists are coming soon</string>
     <string name="search_charts">Charts</string>
     <string name="search_top_songs">Top songs</string>
     <string name="search_top_albums">Top albums</string>
     <string name="search_genres">Genres</string>
     <string name="search_all_genres">All genres</string>
+
+    <!-- A top playlist's page (from Explore) -->
+    <string name="search_top_playlist_empty">This playlist has no songs right now.</string>
+    <string name="search_top_playlist_gone">This playlist isn’t in the charts anymore</string>
+    <string name="search_top_playlist_gone_message">The top playlists change every few hours.</string>
+    <string name="search_top_playlist_see_top">See what’s on top now</string>
+    <string name="search_top_playlist_failed">This playlist isn’t available right now</string>
+    <!-- Read out by TalkBack for the description, which opens all of it. %1$s: the playlist. -->
+    <string name="search_top_playlist_about">About %1$s</string>
 
     <!-- A genre's page -->
     <string name="search_genre_top">Top %1$d</string>

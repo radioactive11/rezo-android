@@ -3,16 +3,69 @@
 <resources>
     <!-- Top bar -->
     <string name="home_title">Home</string>
-    <string name="home_activity">Activity</string>
-    <string name="home_activity_soon">Activity is coming soon</string>
 
     <!-- Your artists -->
     <string name="home_your_artists">Your artists</string>
-    <string name="home_following_soon">Your following list is coming soon</string>
     <string name="home_follow_title">You’re not following anyone yet</string>
     <string name="home_follow_message">Pick a few artists and we’ll build your home around them.</string>
     <string name="home_pick_artists">Pick artists</string>
-    <string name="home_pick_artists_soon">Picking artists is coming soon</string>
+
+    <!-- Following (Your artists' "See all") -->
+    <string name="home_following">Following</string>
+    <plurals name="home_following_count">
+        <item quantity="one">%d artist</item>
+        <item quantity="other">%d artists</item>
+    </plurals>
+    <string name="home_following_failed">Your artists didn’t load</string>
+    <!-- Under an artist's name when they have no genre. -->
+    <string name="home_artist">Artist</string>
+
+    <!-- Pick artists (as rezo-web's onboarding words it) -->
+    <string name="home_pick_title">Who do you love listening to?</string>
+    <!-- %1$d: how many to pick (6). -->
+    <string name="home_pick_message">Pick at least %1$d artists. We’ll suggest more like them as you go, and build your home around your picks.</string>
+    <string name="home_pick_search">Search artists</string>
+    <string name="home_pick_search_failed">Search isn’t working right now</string>
+    <!-- %1$s: what was typed. -->
+    <string name="home_pick_no_match">No artists match “%1$s”</string>
+    <string name="home_pick_no_match_message">Check the spelling and try again.</string>
+    <!-- %1$d: how many, %2$s: what was typed. -->
+    <plurals name="home_pick_results">
+        <item quantity="one">%1$d result for “%2$s”</item>
+        <item quantity="other">%1$d results for “%2$s”</item>
+    </plurals>
+    <!-- Under a suggested artist for a few seconds. %1$s: the pick they're like. -->
+    <string name="home_pick_like">Like %1$s</string>
+    <!-- The tray. %1$d: how many to pick (6). -->
+    <string name="home_pick_start">Pick %1$d to get started</string>
+    <plurals name="home_pick_to_go">
+        <item quantity="one">%d more to go</item>
+        <item quantity="other">%d more to go</item>
+    </plurals>
+    <string name="home_pick_enough">Nice taste. Add more, or continue.</string>
+    <plurals name="home_pick_count">
+        <item quantity="one">%d artist picked</item>
+        <item quantity="other">%d artists picked</item>
+    </plurals>
+    <!-- Read out by TalkBack for "3/6". -->
+    <string name="home_pick_count_spoken">%1$d of %2$d picked</string>
+    <string name="home_pick_continue">Continue</string>
+    <!-- While the picks save. -->
+    <string name="home_pick_building">Building your home</string>
+    <string name="home_pick_mixing">Mixing your first playlists…</string>
+    <!-- %1$s: who, e.g. "A, B and 2 more". -->
+    <string name="home_pick_not_added">We couldn’t add %1$s. Everyone else is in.</string>
+    <string name="home_pick_and">%1$s and %2$s</string>
+    <plurals name="home_pick_more">
+        <item quantity="one">%d more</item>
+        <item quantity="other">%d more</item>
+    </plurals>
+    <!-- Why saving the picks failed. -->
+    <string name="home_pick_offline">We couldn’t reach Rezo. Check your connection and try again.</string>
+    <string name="home_pick_signed_out">Your session expired. Log in again and retry.</string>
+    <string name="home_pick_rejected">Something was off with those picks. Try again.</string>
+    <string name="home_pick_save_failed">We couldn’t save your picks. Try again.</string>
+    <string name="home_pick_none_added">We couldn’t add any of those artists. Try picking different ones.</string>
 
     <!-- Songs: the chart, or the tapped artist's top songs -->
     <string name="home_trending">Trending</string>

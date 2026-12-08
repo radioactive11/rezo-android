@@ -65,7 +65,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.radioactive11.rezo.R
 import com.radioactive11.rezo.data.search.RecentSearches
-import com.radioactive11.rezo.ui.components.LocalToaster
 import com.radioactive11.rezo.ui.components.rememberHaptics
 import com.radioactive11.rezo.ui.menus.LocalItemMenus
 import com.radioactive11.rezo.ui.shell.LocalNavigator
@@ -88,7 +87,6 @@ fun SearchScreen(modifier: Modifier = Modifier) {
     val playing by model.playing.collectAsStateWithLifecycle()
     val navigator = LocalNavigator.current
     val menus = LocalItemMenus.current
-    val toaster = LocalToaster.current
     val keyboard = LocalSoftwareKeyboardController.current
     val searchBar = rememberSearchBarState()
     val haptics = rememberHaptics()
@@ -103,8 +101,7 @@ fun SearchScreen(modifier: Modifier = Modifier) {
         }
     }
 
-    val playlistsSoon = stringResource(R.string.search_playlists_soon)
-    val exploreActions = remember(model, navigator, toaster, haptics, menus) {
+    val exploreActions = remember(model, navigator, haptics, menus) {
         ExploreActions(
             onPlaySongs = { songs, index, name ->
                 haptics.tap()
@@ -115,7 +112,7 @@ fun SearchScreen(modifier: Modifier = Modifier) {
                 model.playAlbumsChart(it)
             },
             onOpenAlbum = { navigator.open(Route.Album(it.amId, it.name)) },
-            onPlaylist = { toaster.show(playlistsSoon) },
+            onPlaylist = { navigator.open(Route.TopPlaylist(it.amId, it.name)) },
             onGenre = { navigator.open(Route.Genre(it.id, it.name, it.image)) },
             onAllGenres = { navigator.open(Route.AllGenres) },
             onRetry = model::retryExplore,

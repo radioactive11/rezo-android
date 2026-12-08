@@ -43,12 +43,9 @@ import com.radioactive11.rezo.data.model.Artist
 import com.radioactive11.rezo.data.model.RankedSong
 import com.radioactive11.rezo.data.model.Track
 import com.radioactive11.rezo.ui.components.AccountButton
-import com.radioactive11.rezo.ui.components.BarIconButton
 import com.radioactive11.rezo.ui.components.ErrorState
-import com.radioactive11.rezo.ui.components.LocalToaster
 import com.radioactive11.rezo.ui.components.PreviewSurface
 import com.radioactive11.rezo.ui.components.SectionHeader
-import com.radioactive11.rezo.ui.components.Toaster
 import com.radioactive11.rezo.ui.components.rememberHaptics
 import com.radioactive11.rezo.ui.menus.LocalItemMenus
 import com.radioactive11.rezo.ui.menus.MenuSubject
@@ -137,11 +134,7 @@ fun HomeContent(
     onArtistLongClick: ((Artist) -> Unit)? = null,
     listState: LazyListState = rememberLazyListState(),
 ) {
-    val toaster = LocalToaster.current
     val navigator = LocalNavigator.current
-    val activitySoon = stringResource(R.string.home_activity_soon)
-    val followingSoon = stringResource(R.string.home_following_soon)
-    val pickArtistsSoon = stringResource(R.string.home_pick_artists_soon)
     // The bar turns a shade lighter once the page scrolls under it.
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 
@@ -150,7 +143,6 @@ fun HomeContent(
         topBar = {
             HomeTopBar(
                 user = user,
-                onActivity = { toaster.show(activitySoon) },
                 onLogOut = onLogOut,
                 scrollBehavior = scrollBehavior,
             )
@@ -182,7 +174,7 @@ fun HomeContent(
                         item(key = "artists") {
                             if (state.artists.isEmpty()) {
                                 FollowSomeoneCard(
-                                    onPickArtists = { toaster.show(pickArtistsSoon) },
+                                    onPickArtists = { navigator.open(Route.PickArtists) },
                                     modifier = Modifier.padding(top = Spacing.s4),
                                 )
                             } else {
@@ -190,7 +182,7 @@ fun HomeContent(
                                     SectionHeader(
                                         title = stringResource(R.string.home_your_artists),
                                         actionLabel = stringResource(R.string.components_see_all),
-                                        onClick = { toaster.show(followingSoon) },
+                                        onClick = { navigator.open(Route.Following) },
                                     )
                                     Spacer(Modifier.height(Spacing.s2))
                                     ArtistRail(
@@ -239,23 +231,17 @@ fun HomeContent(
     }
 }
 
-// The tab's top bar: "Home", then Activity (not built yet) and your account.
+// The tab's top bar: "Home", then your account.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun HomeTopBar(
     user: AppUser?,
-    onActivity: () -> Unit,
     onLogOut: () -> Unit,
     scrollBehavior: TopAppBarScrollBehavior,
 ) {
     TopAppBar(
         title = { Text(stringResource(R.string.home_title)) },
         actions = {
-            BarIconButton(
-                icon = R.drawable.ic_notifications,
-                contentDescription = stringResource(R.string.home_activity),
-                onClick = onActivity,
-            )
             AccountButton(
                 name = user?.name,
                 email = user?.email,
@@ -321,7 +307,7 @@ private fun SongsSection(
 @Composable
 private fun HomeContentPreview() {
     PreviewSurface {
-        CompositionLocalProvider(LocalNavigator provides Navigator(), LocalToaster provides Toaster()) {
+        CompositionLocalProvider(LocalNavigator provides Navigator()) {
             HomeContent(
                 state = HomeSamples.loaded,
                 user = HomeSamples.user,

@@ -158,6 +158,22 @@ data class TrendingPlaylist(
     val id: String get() = amId
 }
 
+// GET /api/v1/trending/playlists?am_id=…: one of Apple's top playlists with its songs (up to 300),
+// in playlist order. The backend copies it from Apple every 6 hours; a 404 (or 400) means it has
+// dropped off the chart. An empty list can arrive as null.
+@Serializable
+data class TopPlaylist(
+    @SerialName("am_id") val amId: String,
+    val name: String,
+    @SerialName("curator_name") val curatorName: String? = null,
+    // Can run to a few paragraphs.
+    val description: String? = null,
+    val image: String? = null,
+    // When the backend made its copy (ISO 8601).
+    @SerialName("refreshed_at") val refreshedAt: String? = null,
+    val tracks: List<TrendingSong>? = null,
+)
+
 // GET /api/v1/genres/albums?genre_id=…: a genre's top albums, best first (up to 50). The backend
 // copies the charts from Apple every 6 hours; a 404 means the genre is unknown or has none.
 @Serializable
