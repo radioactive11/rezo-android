@@ -75,6 +75,8 @@ import com.radioactive11.rezo.ui.components.PreviewSurface
 import com.radioactive11.rezo.ui.components.Skeleton
 import com.radioactive11.rezo.ui.components.TrackListSkeleton
 import com.radioactive11.rezo.ui.components.rememberHaptics
+import com.radioactive11.rezo.ui.menus.LocalItemMenus
+import com.radioactive11.rezo.ui.menus.MenuSubject
 import com.radioactive11.rezo.ui.shell.LocalNavigator
 import com.radioactive11.rezo.ui.shell.Route
 import com.radioactive11.rezo.ui.theme.Palette
@@ -104,6 +106,7 @@ fun PlaylistScreen(id: String, name: String?, startEditing: Boolean, modifier: M
     val queue by player.queue.collectAsStateWithLifecycle()
     val liked by AppGraph.likes.liked.collectAsStateWithLifecycle()
     val navigator = LocalNavigator.current
+    val menus = LocalItemMenus.current
     val context = LocalContext.current
     val resources = LocalResources.current
     val scope = rememberCoroutineScope()
@@ -145,6 +148,9 @@ fun PlaylistScreen(id: String, name: String?, startEditing: Boolean, modifier: M
                 if (state.isLiked) model.remove(song) else scope.launch { AppGraph.likes.set(song.track, false) }
             },
             onSongOptions = { sheet = PlaylistSheet.Song(it) },
+            // The song's menu, as everywhere (⋮ also has Remove from this playlist).
+            onSongLongClick = { menus.open(MenuSubject.Song(it.track)) },
+            onSuggestionLongClick = { menus.open(MenuSubject.Song(it)) },
             onQuery = model::setQuery,
             onSort = model::setSort,
             onSearchToAdd = { sheet = PlaylistSheet.Search },
@@ -278,8 +284,9 @@ class PlaylistActions(
     val onDragMove: (from: Int, to: Int) -> Unit = { _, _ -> },
     val onDragEnd: (amId: String) -> Unit = {},
     val onMoveBy: (PlaylistSong, delta: Int) -> Unit = { _, _ -> },
-    // A song's long-press menu (null until the menus are built).
+    // A song's long-press menu, in the list or in Recommended (null in previews).
     val onSongLongClick: ((PlaylistSong) -> Unit)? = null,
+    val onSuggestionLongClick: ((Track) -> Unit)? = null,
 )
 
 // The header's top: below the status bar and the top bar, with a little room.
@@ -595,6 +602,7 @@ private fun LazyListScope.suggestions(state: PlaylistUiState, actions: PlaylistA
                 canAdd = state.playlist != null,
                 onAdd = { actions.onAddSuggestion(track) },
                 onPlay = { actions.onPlaySuggestion(track) },
+                onLongClick = actions.onSuggestionLongClick?.let { { it(track) } },
                 modifier = Modifier.animateItem(),
             )
         }

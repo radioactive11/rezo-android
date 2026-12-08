@@ -5,7 +5,6 @@ import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.radioactive11.rezo.AppGraph
-import com.radioactive11.rezo.R
 import com.radioactive11.rezo.data.api.ApiError
 import com.radioactive11.rezo.data.model.AlbumWithTracks
 import com.radioactive11.rezo.data.model.Artist
@@ -152,18 +151,6 @@ class AlbumViewModel(
     // A song: it, with the album after it. Tapping the one that's on pauses or resumes it.
     fun playTrack(index: Int) {
         AppGraph.player.play(_state.value.tracks, index, from = _state.value.title)
-    }
-
-    // The heart: likes or unlikes the song, saying so. The heart changes straight away; it goes back
-    // (with a notice of its own) if the server says no.
-    fun toggleLike(track: Track) {
-        val likes = AppGraph.likes
-        val wasLiked = likes.isLiked(track.id)
-        viewModelScope.launch {
-            if (likes.set(track, liked = !wasLiked)) {
-                AppGraph.notices.show(app.getString(if (wasLiked) R.string.album_unliked else R.string.album_liked))
-            }
-        }
     }
 
     // MARK: Loading

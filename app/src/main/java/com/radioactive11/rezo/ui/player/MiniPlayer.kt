@@ -78,6 +78,8 @@ import com.radioactive11.rezo.ui.components.Artwork
 import com.radioactive11.rezo.ui.components.ArtworkShape
 import com.radioactive11.rezo.ui.components.PreviewSurface
 import com.radioactive11.rezo.ui.components.rememberHaptics
+import com.radioactive11.rezo.ui.menus.LocalItemMenus
+import com.radioactive11.rezo.ui.menus.MenuSubject
 import com.radioactive11.rezo.ui.shell.LocalNavigator
 import com.radioactive11.rezo.ui.theme.Motion
 import com.radioactive11.rezo.ui.theme.Palette
@@ -105,6 +107,7 @@ fun MiniPlayer(onExpand: () -> Unit, modifier: Modifier = Modifier) {
     val state by player.state.collectAsStateWithLifecycle()
     // Behind Now Playing nobody sees it, so it stops moving.
     val covered = LocalNavigator.current.isNowPlayingOpen
+    val menus = LocalItemMenus.current
     val position = rememberLivePosition(player, running = state.isPlaying && !covered)
 
     AskForNotificationsOnFirstPlay(playing = state.isPlaying)
@@ -131,6 +134,7 @@ fun MiniPlayer(onExpand: () -> Unit, modifier: Modifier = Modifier) {
                 onToggle = player::toggle,
                 onNext = player::next,
                 onPrevious = player::previous,
+                onLongClick = shown.track?.let { track -> { menus.open(MenuSubject.NowPlaying(track)) } },
             )
         }
     }
@@ -145,7 +149,7 @@ private class HeldState {
 /**
  * Draws the mini player for [state] (which has a song). [position] gives the seconds into the song
  * and is read while drawing, so the ring moves on every frame without recomposing. The disc turns
- * while [spinning]. [onLongClick] is for the song's menu (handoff 11), later.
+ * while [spinning]. [onLongClick] opens the song's menu (handoff 11).
  */
 @Composable
 fun MiniPlayerContent(

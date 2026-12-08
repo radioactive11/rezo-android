@@ -67,6 +67,7 @@ import com.radioactive11.rezo.R
 import com.radioactive11.rezo.data.search.RecentSearches
 import com.radioactive11.rezo.ui.components.LocalToaster
 import com.radioactive11.rezo.ui.components.rememberHaptics
+import com.radioactive11.rezo.ui.menus.LocalItemMenus
 import com.radioactive11.rezo.ui.shell.LocalNavigator
 import com.radioactive11.rezo.ui.shell.Route
 import com.radioactive11.rezo.ui.theme.Motion
@@ -86,6 +87,7 @@ fun SearchScreen(modifier: Modifier = Modifier) {
     val search by model.search.collectAsStateWithLifecycle()
     val playing by model.playing.collectAsStateWithLifecycle()
     val navigator = LocalNavigator.current
+    val menus = LocalItemMenus.current
     val toaster = LocalToaster.current
     val keyboard = LocalSoftwareKeyboardController.current
     val searchBar = rememberSearchBarState()
@@ -102,7 +104,7 @@ fun SearchScreen(modifier: Modifier = Modifier) {
     }
 
     val playlistsSoon = stringResource(R.string.search_playlists_soon)
-    val exploreActions = remember(model, navigator, toaster, haptics) {
+    val exploreActions = remember(model, navigator, toaster, haptics, menus) {
         ExploreActions(
             onPlaySongs = { songs, index, name ->
                 haptics.tap()
@@ -117,9 +119,10 @@ fun SearchScreen(modifier: Modifier = Modifier) {
             onGenre = { navigator.open(Route.Genre(it.id, it.name, it.image)) },
             onAllGenres = { navigator.open(Route.AllGenres) },
             onRetry = model::retryExplore,
+            onMenu = { menus.open(it) },
         )
     }
-    val searchActions = remember(model, navigator, keyboard, haptics) {
+    val searchActions = remember(model, navigator, keyboard, haptics, menus) {
         SearchActions(
             onRecent = { item ->
                 when (item) {
@@ -159,6 +162,10 @@ fun SearchScreen(modifier: Modifier = Modifier) {
                 model.playTop(it)
             },
             onRetry = model::retrySearch,
+            onMenu = {
+                keyboard?.hide()
+                menus.open(it)
+            },
         )
     }
 

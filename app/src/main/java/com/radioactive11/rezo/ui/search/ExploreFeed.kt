@@ -56,6 +56,8 @@ import com.radioactive11.rezo.ui.components.Loadable
 import com.radioactive11.rezo.ui.components.SectionHeader
 import com.radioactive11.rezo.ui.components.Shelf
 import com.radioactive11.rezo.ui.components.Skeleton
+import com.radioactive11.rezo.ui.menus.MenuAlbum
+import com.radioactive11.rezo.ui.menus.MenuSubject
 import com.radioactive11.rezo.ui.theme.Palette
 import com.radioactive11.rezo.ui.theme.Spacing
 
@@ -71,6 +73,8 @@ class ExploreActions(
     val onGenre: (Genre) -> Unit = {},
     val onAllGenres: () -> Unit = {},
     val onRetry: () -> Unit = {},
+    // A chart song's or album's long-press menu (handoff 11). Null: no menus (previews).
+    val onMenu: ((MenuSubject) -> Unit)? = null,
 )
 
 /**
@@ -252,6 +256,7 @@ private fun SongsChart(name: String, songs: List<Track>, playing: NowPlaying, ac
                 title = track.title,
                 subtitle = track.artist,
                 onClick = { actions.onPlaySongs(songs, index, name) },
+                onLongClick = actions.onMenu?.let { menu -> { menu(MenuSubject.Song(track)) } },
             )
         }
     }
@@ -271,6 +276,7 @@ private fun AlbumsChart(name: String, albums: List<TrendingAlbum>, playing: NowP
                 title = album.name,
                 subtitle = album.artistName,
                 onClick = { actions.onOpenAlbum(album) },
+                onLongClick = actions.onMenu?.let { menu -> { menu(MenuSubject.Album(MenuAlbum.of(album))) } },
             )
         }
     }

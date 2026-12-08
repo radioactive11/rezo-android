@@ -46,6 +46,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -70,16 +71,22 @@ import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.radioactive11.rezo.AppGraph
 import com.radioactive11.rezo.R
+import com.radioactive11.rezo.data.model.Track
 import com.radioactive11.rezo.player.QueueItem
 import com.radioactive11.rezo.player.QueueState
 import com.radioactive11.rezo.player.RepeatMode
 import com.radioactive11.rezo.ui.components.PreviewSurface
 import com.radioactive11.rezo.ui.components.TrackRow
 import com.radioactive11.rezo.ui.components.rememberHaptics
+import com.radioactive11.rezo.ui.menus.LocalItemMenus
+import com.radioactive11.rezo.ui.menus.MenuSubject
 import com.radioactive11.rezo.ui.theme.Palette
 import com.radioactive11.rezo.ui.theme.Radius
 import com.radioactive11.rezo.ui.theme.Spacing
 import kotlin.math.roundToInt
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 
 /**
@@ -102,6 +109,21 @@ internal fun QueueSheet(onDismiss: () -> Unit) {
     val scope = rememberCoroutineScope()
     val removed = stringResource(R.string.player_queue_removed)
     val undo = stringResource(R.string.components_undo)
+    val menus = LocalItemMenus.current
+
+    // The app's notices (from a song's menu: "Removed from queue", "Added to Liked songs") would
+    // show behind this sheet, so new ones show inside it too.
+    LaunchedEffect(snackbar) {
+        AppGraph.notices.current.drop(1).filterNotNull().collectLatest { notice ->
+            snackbar.currentSnackbarData?.dismiss()
+            val result = snackbar.showSnackbar(
+                notice.text,
+                actionLabel = if (notice.undo != null) undo else null,
+                duration = SnackbarDuration.Short,
+            )
+            if (result == SnackbarResult.ActionPerformed) notice.undo?.invoke()
+        }
+    }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -135,6 +157,8 @@ internal fun QueueSheet(onDismiss: () -> Unit) {
                     onToggleShuffle = player::toggleShuffle,
                     onCycleRepeat = player::cycleRepeat,
                     onSetAutoplay = player::setAutoplay,
+                    onLongClick = { item -> menus.open(MenuSubject.Queued(item)) },
+                    onNowPlayingLongClick = { track -> menus.open(MenuSubject.Song(track)) },
                 ),
             )
             SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(Spacing.s6)) { data ->
@@ -167,8 +191,10 @@ class QueueActions(
     val onToggleShuffle: () -> Unit = {},
     val onCycleRepeat: () -> Unit = {},
     val onSetAutoplay: (Boolean) -> Unit = {},
-    // A song's long-press menu (handoff 11), later.
+    // A song's long-press menu (handoff 11). Null: none (previews).
     val onLongClick: ((QueueItem) -> Unit)? = null,
+    // The song that's on gets the plain song menu: Play now and Remove from queue mean nothing for it.
+    val onNowPlayingLongClick: ((Track) -> Unit)? = null,
 )
 
 /** Draws the queue for [queue]: the header, shuffle and repeat, then the list of songs. */
@@ -245,6 +271,7 @@ fun QueueContent(
                         artworkUrl = current.track.image,
                         isCurrent = true,
                         isPlaying = isPlaying,
+                        onLongClick = actions.onNowPlayingLongClick?.let { { it(current.track) } },
                     )
                 }
             }

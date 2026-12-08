@@ -60,6 +60,8 @@ import com.radioactive11.rezo.ui.components.Shelf
 import com.radioactive11.rezo.ui.components.Skeleton
 import com.radioactive11.rezo.ui.components.TrackRow
 import com.radioactive11.rezo.ui.components.TrackRowSkeleton
+import com.radioactive11.rezo.ui.menus.MenuAlbum
+import com.radioactive11.rezo.ui.menus.MenuSubject
 import com.radioactive11.rezo.ui.theme.Motion
 import com.radioactive11.rezo.ui.theme.Palette
 import com.radioactive11.rezo.ui.theme.Radius
@@ -78,7 +80,30 @@ class SearchActions(
     // The top result's orange button.
     val onPlayTop: (TopResult) -> Unit = {},
     val onRetry: () -> Unit = {},
+    // A result's long-press menu (handoff 11). Null: no menus (previews).
+    val onMenu: ((MenuSubject) -> Unit)? = null,
 )
+
+// A recent result's menu: the song, artist or album (a typed search has none).
+private fun RecentSearches.Item.menuSubject(): MenuSubject? = when (this) {
+    is RecentSearches.Item.Query -> null
+    is RecentSearches.Item.Artist -> MenuSubject.Artist(Artist(amId = opened.id, title = opened.title, image = opened.image))
+    is RecentSearches.Item.Album -> MenuSubject.Album(MenuAlbum(opened.id, opened.title, artist = null, image = opened.image.orEmpty()))
+    is RecentSearches.Item.Song -> MenuSubject.Song(track)
+}
+
+private val TopResult.menuSubject: MenuSubject
+    get() = when (this) {
+        is TopResult.ArtistMatch -> MenuSubject.Artist(artist)
+        is TopResult.AlbumMatch -> MenuSubject.Album(MenuAlbum.of(album))
+        is TopResult.SongMatch -> MenuSubject.Song(track)
+    }
+
+// [subject]'s menu as a long press, when there are menus.
+private fun SearchActions.menuFor(subject: MenuSubject?): (() -> Unit)? {
+    val open = onMenu ?: return null
+    return subject?.let { { open(it) } }
+}
 
 /**
  * Recent searches and opened results, up to six, each removable (the iPhone app's RecentList).
@@ -111,7 +136,13 @@ internal fun LazyListScope.recentList(recents: List<RecentSearches.Item>, action
         )
     }
     items(recents.take(RECENTS_SHOWN), key = { "recent-${it.id}" }, contentType = { "recent" }) { item ->
-        RecentRow(item, onClick = { actions.onRecent(item) }, onRemove = { actions.onRemoveRecent(item) }, modifier = Modifier.animateItem())
+        RecentRow(
+            item,
+            onClick = { actions.onRecent(item) },
+            onRemove = { actions.onRemoveRecent(item) },
+            onLongClick = actions.menuFor(item.menuSubject()),
+            modifier = Modifier.animateItem(),
+        )
     }
 }
 
@@ -240,7 +271,13 @@ private fun LazyListScope.found(results: SearchResults, stale: Boolean, playing:
         }
         item(key = "top", contentType = "top") {
             Dimmed(stale) {
-                TopResultCard(top, playing, actions, Modifier.padding(top = Spacing.s2, bottom = Spacing.s7))
+                TopResultCard(
+                    top,
+                    playing,
+                    actions,
+                    Modifier.padding(top = Spacing.s2, bottom = Spacing.s7),
+                    onLongClick = actions.menuFor(top.menuSubject),
+                )
             }
         }
     }
@@ -257,6 +294,7 @@ private fun LazyListScope.found(results: SearchResults, stale: Boolean, playing:
                     artworkUrl = track.image,
                     isCurrent = track.id == playing.trackId,
                     isPlaying = playing.isPlaying,
+                    onLongClick = actions.menuFor(MenuSubject.Song(track)),
                 )
             }
         }
@@ -270,7 +308,13 @@ private fun LazyListScope.found(results: SearchResults, stale: Boolean, playing:
             Dimmed(stale) {
                 Shelf(modifier = Modifier.padding(top = Spacing.s2, bottom = Spacing.s7), spacing = Spacing.s6) {
                     items(results.artists.take(SearchResults.RAIL_SHOWN), key = { it.amId }) { artist ->
-                        ArtistTile(name = artist.title, imageUrl = artist.image, onClick = { actions.onArtist(artist) }, size = 88.dp)
+                        ArtistTile(
+                            name = artist.title,
+                            imageUrl = artist.image,
+                            onClick = { actions.onArtist(artist) },
+                            size = 88.dp,
+                            onLongClick = actions.menuFor(MenuSubject.Artist(artist)),
+                        )
                     }
                 }
             }
@@ -292,6 +336,7 @@ private fun LazyListScope.found(results: SearchResults, stale: Boolean, playing:
                             width = 132.dp,
                             isCurrent = album.amId == playing.albumId,
                             isPlaying = playing.isPlaying,
+                            onLongClick = actions.menuFor(MenuSubject.Album(MenuAlbum.of(album))),
                         )
                     }
                 }

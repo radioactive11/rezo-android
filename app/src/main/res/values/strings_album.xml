@@ -10,10 +10,6 @@
     <string name="album_disc">Disc %1$d</string>
 
     <!-- The heart on each song -->
-    <string name="album_like">Like</string>
-    <string name="album_unlike">Unlike</string>
-    <string name="album_liked">Added to Liked songs</string>
-    <string name="album_unliked">Removed from Liked songs</string>
 
     <!-- Release info, under the songs: "11 songs, 41 minutes" -->
     <plurals name="album_song_count">

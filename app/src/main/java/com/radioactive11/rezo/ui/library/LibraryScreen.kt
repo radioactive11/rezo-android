@@ -64,6 +64,8 @@ import com.radioactive11.rezo.ui.components.PreviewSurface
 import com.radioactive11.rezo.ui.components.RezoFilterChip
 import com.radioactive11.rezo.ui.components.Skeleton
 import com.radioactive11.rezo.ui.components.rememberHaptics
+import com.radioactive11.rezo.ui.menus.LocalItemMenus
+import com.radioactive11.rezo.ui.menus.MenuSubject
 import com.radioactive11.rezo.ui.shell.LocalNavigator
 import com.radioactive11.rezo.ui.shell.Route
 import com.radioactive11.rezo.ui.theme.Radius
@@ -85,6 +87,7 @@ fun LibraryScreen(modifier: Modifier = Modifier) {
     val model: LibraryViewModel = viewModel { LibraryViewModel(app) }
     val state by model.state.collectAsStateWithLifecycle()
     val navigator = LocalNavigator.current
+    val menus = LocalItemMenus.current
     val scope = rememberCoroutineScope()
     // Which sheet is up: "new", "sort" or "invite:<playlist id>". Kept through rotation.
     var sheet by rememberSaveable { mutableStateOf<String?>(null) }
@@ -99,6 +102,10 @@ fun LibraryScreen(modifier: Modifier = Modifier) {
         onOpen = { item ->
             item.playlist?.let { navigator.open(Route.Playlist(it.id, item.name)) }
             item.artist?.let { navigator.open(Route.Artist(it.amId, it.title)) }
+        },
+        onLongClick = { item ->
+            item.playlist?.let { menus.open(MenuSubject.Playlist(it)) }
+            item.artist?.let { menus.open(MenuSubject.Artist(it)) }
         },
         onRefresh = model::refresh,
         modifier = modifier,
@@ -140,7 +147,7 @@ private const val SHEET_INVITE = "invite:"
 
 /**
  * Draws the Library tab from [state]. [onOpen] opens a playlist's or an artist's page;
- * [onLongClick] will open an item's menu (null until the menus are built).
+ * [onLongClick] opens an item's long-press menu (null in previews).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

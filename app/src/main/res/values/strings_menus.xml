@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The long-press menus (handoff 11, 39b "Palette"). "short" strings are the palette's labels. -->
+<resources>
+    <!-- Rows -->
+    <string name="menu_like">Like</string>
+    <string name="menu_unlike">Unlike</string>
+    <string name="menu_liked_short">Liked</string>
+    <string name="menu_play">Play</string>
+    <string name="menu_play_next">Play next</string>
+    <string name="menu_add_to_queue">Add to queue</string>
+    <string name="menu_queue_short">Queue</string>
+    <string name="menu_share">Share</string>
+    <string name="menu_shuffle">Shuffle</string>
+    <string name="menu_add_to_playlist">Add to playlist</string>
+    <string name="menu_playlist_short">Playlist</string>
+    <string name="menu_song_radio">Start song radio</string>
+    <string name="menu_artist_radio">Start artist radio</string>
+    <string name="menu_radio_short">Radio</string>
+    <string name="menu_go_to_album">Go to album</string>
+    <string name="menu_go_to_artist">Go to artist</string>
+    <string name="menu_like_all">Like all songs</string>
+    <string name="menu_follow">Follow</string>
+    <string name="menu_pin">Pin</string>
+    <string name="menu_unpin">Unpin</string>
+    <string name="menu_edit_playlist">Edit playlist</string>
+    <string name="menu_invite">Invite people</string>
+    <string name="menu_turn_off_link">Turn off invite link</string>
+    <string name="menu_make_collaborative">Make collaborative</string>
+    <string name="menu_delete_playlist">Delete playlist</string>
+    <string name="menu_leave_playlist">Leave playlist</string>
+    <string name="menu_copy">Copy</string>
+    <string name="menu_play_from_here">Play from here</string>
+    <string name="menu_play_here_short">Play here</string>
+    <string name="menu_play_now">Play now</string>
+    <string name="menu_move_to_top">Move to top</string>
+    <string name="menu_to_top_short">To top</string>
+    <string name="menu_remove_from_queue">Remove from queue</string>
+    <string name="menu_lyrics">Lyrics</string>
+    <string name="menu_sleep_timer">Sleep timer</string>
+    <string name="menu_sleep_timer_set">Sleep timer · %1$s</string>
+    <string name="menu_sleep_turn_off">Turn off</string>
+    <string name="menu_play_on">Play on…</string>
+    <string name="menu_new_playlist">New playlist…</string>
+    <!-- TalkBack: what a long-press on an item does. -->
+    <string name="menu_open">Show options</string>
+
+    <!-- The card at the top of the menu -->
+    <string name="menu_album">Album</string>
+    <string name="menu_album_by">Album · %1$s</string>
+    <string name="menu_artist">Artist</string>
+    <string name="menu_playlist">Playlist</string>
+    <string name="menu_queued">%1$s · Up next</string>
+    <string name="menu_autoplay">%1$s · Autoplay</string>
+    <string name="menu_song_by">%1$s · %2$s</string>
+
+    <!-- What the player calls what's playing -->
+    <string name="menu_radio_name">%1$s radio</string>
+    <string name="menu_top_songs_of">Top songs · %1$s</string>
+
+    <!-- Sharing a lyric: the line, then the song and its link. -->
+    <string name="menu_lyric_share_text">“%1$s”\n%2$s · %3$s\n%4$s</string>
+
+    <!-- Notices -->
+    <string name="menu_liked">Added to Liked songs</string>
+    <string name="menu_unliked">Removed from Liked songs</string>
+    <string name="menu_lyric_copied">Lyric copied</string>
+    <string name="menu_removed_from_queue">Removed from queue</string>
+    <string name="menu_song_radio_started">Song radio started</string>
+    <string name="menu_artist_radio_started">Artist radio started</string>
+    <string name="menu_no_song_radio">No radio for this song yet</string>
+    <string name="menu_no_artist_radio">No radio for %1$s yet</string>
+    <string name="menu_radio_failed">Couldn’t start the radio. Try again.</string>
+    <string name="menu_no_songs">There are no songs here yet</string>
+    <string name="menu_songs_failed">Couldn’t load the songs. Try again.</string>
+    <string name="menu_all_liked">They’re all in Liked songs</string>
+    <plurals name="menu_liked_many">
+        <item quantity="one">Liked %1$d song</item>
+        <item quantity="other">Liked %1$d songs</item>
+    </plurals>
+    <string name="menu_artist_failed">Couldn’t open the artist. Try again.</string>
+
+    <!-- Leave's confirmation (Delete uses the playlist page's) -->
+    <string name="menu_leave_title">Leave “%1$s”?</string>
+    <string name="menu_leave_message">You can join again with its invite link.</string>
+    <string name="menu_leave_confirm">Leave</string>
+    <string name="menu_cancel">Cancel</string>
+</resources>

@@ -21,13 +21,12 @@ class AlbumScreenshots {
 
     private val album = AlbumSamples.loaded
 
-    // The second song playing, and two songs liked.
+    // The second song playing.
     private val playingSecond = PlayingNow(album.entries[1].track.id, album.id, isPlaying = true)
-    private val liked = setOf(album.entries[1].track.id, album.entries[4].track.id)
 
     @Test
     fun loaded() = screenshots.captureScreen("album_loaded") {
-        AlbumContent(album, playing = playingSecond, liked = liked, actions = AlbumActions())
+        AlbumContent(album, playing = playingSecond, actions = AlbumActions())
     }
 
     // Scrolled to the end: the last songs, release info and More by.
@@ -36,7 +35,6 @@ class AlbumScreenshots {
         AlbumContent(
             album,
             playing = playingSecond,
-            liked = liked,
             actions = AlbumActions(),
             listState = rememberLazyListState(initialFirstVisibleItemIndex = 7),
         )
@@ -44,7 +42,7 @@ class AlbumScreenshots {
 
     @Test
     fun single() = screenshots.captureScreen("album_single") {
-        AlbumContent(AlbumSamples.single, playing = PlayingNow.Nothing, liked = emptySet(), actions = AlbumActions())
+        AlbumContent(AlbumSamples.single, playing = PlayingNow.Nothing, actions = AlbumActions())
     }
 
     @Test
@@ -54,17 +52,17 @@ class AlbumScreenshots {
 
     @Test
     fun longTitle() = screenshots.captureScreen("album_long_title") {
-        AlbumContent(AlbumSamples.longTitle, playing = PlayingNow.Nothing, liked = emptySet(), actions = AlbumActions())
+        AlbumContent(AlbumSamples.longTitle, playing = PlayingNow.Nothing, actions = AlbumActions())
     }
 
     @Test
     fun loading() = screenshots.captureScreen("album_loading") {
-        AlbumContent(AlbumSamples.loading, playing = PlayingNow.Nothing, liked = emptySet(), actions = AlbumActions())
+        AlbumContent(AlbumSamples.loading, playing = PlayingNow.Nothing, actions = AlbumActions())
     }
 
     @Test
     fun error() = screenshots.captureScreen("album_error") {
-        AlbumContent(AlbumSamples.failed, playing = PlayingNow.Nothing, liked = emptySet(), actions = AlbumActions())
+        AlbumContent(AlbumSamples.failed, playing = PlayingNow.Nothing, actions = AlbumActions())
     }
 
     // Past the cover, so every song shows (and the top bar has turned solid).
@@ -73,7 +71,6 @@ class AlbumScreenshots {
         AlbumContent(
             state,
             playing = PlayingNow(state.entries[4].track.id, state.id, isPlaying = false),
-            liked = emptySet(),
             actions = AlbumActions(),
             listState = rememberLazyListState(initialFirstVisibleItemIndex = 1),
         )

@@ -50,6 +50,8 @@ import com.radioactive11.rezo.ui.components.PreviewSurface
 import com.radioactive11.rezo.ui.components.SectionHeader
 import com.radioactive11.rezo.ui.components.Toaster
 import com.radioactive11.rezo.ui.components.rememberHaptics
+import com.radioactive11.rezo.ui.menus.LocalItemMenus
+import com.radioactive11.rezo.ui.menus.MenuSubject
 import com.radioactive11.rezo.ui.shell.LocalNavigator
 import com.radioactive11.rezo.ui.shell.Navigator
 import com.radioactive11.rezo.ui.shell.Route
@@ -71,6 +73,7 @@ fun HomeScreen(modifier: Modifier = Modifier) {
     val player by AppGraph.player.state.collectAsStateWithLifecycle()
     val user by AppGraph.auth.user.collectAsStateWithLifecycle()
     val haptics = rememberHaptics()
+    val menus = LocalItemMenus.current
 
     // Where the songs play from, as the full player says ("Top 100: Global", "Top songs · SZA").
     val selected = state.selectedArtist
@@ -100,6 +103,9 @@ fun HomeScreen(modifier: Modifier = Modifier) {
         },
         onRetry = model::retry,
         onRefresh = model::refresh,
+        onSongLongClick = { menus.open(MenuSubject.Song(it)) },
+        // Tapping an artist here filters the songs, so their menu offers Go to artist.
+        onArtistLongClick = { menus.open(MenuSubject.Artist(it), opensArtist = true) },
         // In the app's scope: Home goes away as soon as you're signed out.
         onLogOut = { AppGraph.scope.launch { AppGraph.auth.signOut() } },
         modifier = modifier,
@@ -110,8 +116,8 @@ fun HomeScreen(modifier: Modifier = Modifier) {
  * Draws Home from plain [state], for the app, previews and screenshot tests. The top bar holds the
  * account button ([user]). [nowPlayingId] and [isPlaying] mark the song that's on.
  *
- * [onSongLongClick] and [onArtistLongClick] are where long-press menus attach (handoff 11); while
- * they're null, a long press does nothing.
+ * [onSongLongClick] and [onArtistLongClick] open the long-press menus (handoff 11); while they're
+ * null (previews), a long press does nothing.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

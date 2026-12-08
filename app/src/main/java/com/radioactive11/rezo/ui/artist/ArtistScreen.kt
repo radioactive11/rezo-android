@@ -71,6 +71,9 @@ import com.radioactive11.rezo.ui.components.Loadable
 import com.radioactive11.rezo.ui.components.MoreButton
 import com.radioactive11.rezo.ui.components.PreviewSurface
 import com.radioactive11.rezo.ui.components.rememberHaptics
+import com.radioactive11.rezo.ui.menus.LocalItemMenus
+import com.radioactive11.rezo.ui.menus.MenuAlbum
+import com.radioactive11.rezo.ui.menus.MenuSubject
 import com.radioactive11.rezo.ui.shell.LocalNavigator
 import com.radioactive11.rezo.ui.shell.Route
 import com.radioactive11.rezo.ui.theme.Palette
@@ -88,8 +91,9 @@ fun ArtistScreen(id: String, name: String?, modifier: Modifier = Modifier) {
     val library by AppGraph.library.state.collectAsStateWithLifecycle()
     val player by AppGraph.player.state.collectAsStateWithLifecycle()
     val navigator = LocalNavigator.current
+    val menus = LocalItemMenus.current
 
-    val actions = remember(viewModel, navigator, context) {
+    val actions = remember(viewModel, navigator, context, menus) {
         ArtistActions(
             onBack = { navigator.back() },
             onRetry = viewModel::load,
@@ -108,6 +112,14 @@ fun ArtistScreen(id: String, name: String?, modifier: Modifier = Modifier) {
                 navigator.open(Route.Discography(current.id, current.name.ifEmpty { null }))
             },
             onOpenArtist = { artist -> navigator.open(Route.Artist(artist.amId, artist.title)) },
+            onPageMenu = { viewModel.state.value.artist.valueOrNull?.let { menus.open(MenuSubject.Artist(it)) } },
+            // Go to artist would go nowhere: this is them.
+            onSongMenu = { track -> menus.open(MenuSubject.Song(track), showsArtist = false) },
+            onReleaseMenu = { release ->
+                val current = viewModel.state.value
+                menus.open(MenuSubject.Album(MenuAlbum.of(release, current.name, current.id)), showsArtist = false)
+            },
+            onArtistMenu = { artist -> menus.open(MenuSubject.Artist(artist)) },
         )
     }
 
@@ -123,8 +135,8 @@ fun ArtistScreen(id: String, name: String?, modifier: Modifier = Modifier) {
 }
 
 /**
- * What the page's buttons and rows do. The menu ones (handoff 11) are null until the menus are
- * built: then rows and tiles get a ⋮ button and a long press.
+ * What the page's buttons and rows do. The menu ones (handoff 11) open the long-press menus; when
+ * they're null (previews), rows and tiles get no ⋮ button or long press.
  */
 @Immutable
 data class ArtistActions(

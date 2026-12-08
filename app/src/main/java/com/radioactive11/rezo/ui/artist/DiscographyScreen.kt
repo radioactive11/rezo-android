@@ -47,6 +47,9 @@ import com.radioactive11.rezo.ui.components.PreviewSurface
 import com.radioactive11.rezo.ui.components.RezoFilterChip
 import com.radioactive11.rezo.ui.components.Skeleton
 import com.radioactive11.rezo.ui.components.rememberHaptics
+import com.radioactive11.rezo.ui.menus.LocalItemMenus
+import com.radioactive11.rezo.ui.menus.MenuAlbum
+import com.radioactive11.rezo.ui.menus.MenuSubject
 import com.radioactive11.rezo.ui.shell.LocalNavigator
 import com.radioactive11.rezo.ui.shell.Route
 import com.radioactive11.rezo.ui.theme.Radius
@@ -67,11 +70,16 @@ fun DiscographyScreen(artistId: String, artistName: String?, modifier: Modifier 
     val state by viewModel.state.collectAsStateWithLifecycle()
     var filter by rememberSaveable { mutableStateOf(DiscographyFilter.ALL) }
     val navigator = LocalNavigator.current
-    val actions = remember(viewModel, navigator) {
+    val menus = LocalItemMenus.current
+    val actions = remember(viewModel, navigator, menus) {
         DiscographyActions(
             onBack = { navigator.back() },
             onRetry = viewModel::load,
             onOpenRelease = { release -> navigator.open(Route.Album(release.id, release.title)) },
+            onReleaseMenu = { release ->
+                val name = viewModel.state.value.name.ifEmpty { null }
+                menus.open(MenuSubject.Album(MenuAlbum.of(release, name, artistId)), showsArtist = false)
+            },
         )
     }
     DiscographyContent(state, filter, onFilter = { filter = it }, actions = actions, modifier = modifier)
@@ -99,7 +107,7 @@ enum class DiscographyFilter(@StringRes val label: Int, @StringRes val empty: In
     }
 }
 
-// What the page's taps do. [onReleaseMenu] is the long-press menu (handoff 11), once it's built.
+// What the page's taps do. [onReleaseMenu] is a cover's long-press menu (handoff 11).
 @Immutable
 data class DiscographyActions(
     val onBack: () -> Unit = {},

@@ -67,6 +67,9 @@ import com.radioactive11.rezo.ui.components.PreviewSurface
 import com.radioactive11.rezo.ui.components.Skeleton
 import com.radioactive11.rezo.ui.components.TrackListSkeleton
 import com.radioactive11.rezo.ui.components.rememberHaptics
+import com.radioactive11.rezo.ui.menus.LocalItemMenus
+import com.radioactive11.rezo.ui.menus.MenuAlbum
+import com.radioactive11.rezo.ui.menus.MenuSubject
 import com.radioactive11.rezo.ui.shell.LocalNavigator
 import com.radioactive11.rezo.ui.shell.Route
 import com.radioactive11.rezo.ui.theme.Palette
@@ -81,10 +84,10 @@ fun AlbumScreen(id: String, title: String?, modifier: Modifier = Modifier) {
     val viewModel = viewModel { AlbumViewModel(id, title, app) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val player by AppGraph.player.state.collectAsStateWithLifecycle()
-    val liked by AppGraph.likes.liked.collectAsStateWithLifecycle()
     val navigator = LocalNavigator.current
+    val menus = LocalItemMenus.current
 
-    val actions = remember(viewModel, navigator, context) {
+    val actions = remember(viewModel, navigator, context, menus) {
         AlbumActions(
             onBack = { navigator.back() },
             onRetry = viewModel::load,
@@ -95,7 +98,6 @@ fun AlbumScreen(id: String, title: String?, modifier: Modifier = Modifier) {
             onPlay = viewModel::play,
             onShuffle = viewModel::shuffle,
             onPlayTrack = viewModel::playTrack,
-            onToggleLike = viewModel::toggleLike,
             onOpenArtist = {
                 val current = viewModel.state.value
                 current.artistId?.let { navigator.open(Route.Artist(it, current.artistName)) }
@@ -105,13 +107,24 @@ fun AlbumScreen(id: String, title: String?, modifier: Modifier = Modifier) {
                 val current = viewModel.state.value
                 current.artistId?.let { navigator.open(Route.Discography(it, current.artist?.title ?: current.artistName)) }
             },
+            onPageMenu = {
+                val current = viewModel.state.value
+                current.album.valueOrNull?.let { album ->
+                    menus.open(MenuSubject.Album(MenuAlbum(current.id, current.title, current.artistName, current.artistId, album.image)))
+                }
+            },
+            // Go to album would go nowhere: this is it.
+            onTrackMenu = { track -> menus.open(MenuSubject.Song(track), showsAlbum = false) },
+            onReleaseMenu = { release ->
+                val current = viewModel.state.value
+                menus.open(MenuSubject.Album(MenuAlbum.of(release, current.artistName, current.artistId)))
+            },
         )
     }
 
     AlbumContent(
         state = state,
         playing = PlayingNow(player),
-        liked = liked,
         actions = actions,
         modifier = modifier,
         // Now Playing covers the page: no need to keep the cover moving under it.
@@ -120,8 +133,8 @@ fun AlbumScreen(id: String, title: String?, modifier: Modifier = Modifier) {
 }
 
 /**
- * What the page's buttons and rows do. The menu ones (handoff 11) are null until the menus are
- * built: then songs and covers get a ⋮ button and a long press.
+ * What the page's buttons and rows do. The menu ones (handoff 11) open the long-press menus; when
+ * they're null (previews), songs and covers get no ⋮ button or long press.
  */
 @Immutable
 data class AlbumActions(
@@ -131,7 +144,6 @@ data class AlbumActions(
     val onPlay: () -> Unit = {},
     val onShuffle: () -> Unit = {},
     val onPlayTrack: (index: Int) -> Unit = {},
-    val onToggleLike: (Track) -> Unit = {},
     val onOpenArtist: () -> Unit = {},
     val onOpenRelease: (Release) -> Unit = {},
     val onOpenDiscography: () -> Unit = {},
@@ -149,14 +161,12 @@ data class AlbumActions(
  * Not here until the server has the data (as on iPhone): Add to library, editorial and liner
  * notes, popular stars, explicit badges and downloads.
  *
- * [liked]: the ids of the songs you've liked (their hearts are filled). [coverMoving] false holds
- * a moving cover still.
+ * [coverMoving] false holds a moving cover still.
  */
 @Composable
 fun AlbumContent(
     state: AlbumState,
     playing: PlayingNow,
-    liked: Set<String>,
     actions: AlbumActions,
     modifier: Modifier = Modifier,
     listState: LazyListState = rememberLazyListState(),
@@ -211,7 +221,7 @@ fun AlbumContent(
                             )
                         }
                     }
-                    trackList(state, playing, liked, actions)
+                    trackList(state, playing, actions)
                     item(key = "info", contentType = "info") { ReleaseInfo(state) }
                     moreBySection(state, actions)
                 }
@@ -372,7 +382,6 @@ private fun AlbumContentPreview() {
         AlbumContent(
             state = AlbumSamples.loaded,
             playing = PlayingNow(AlbumSamples.loaded.entries[1].track.id, isPlaying = true),
-            liked = setOf(AlbumSamples.loaded.entries[1].track.id),
             actions = AlbumActions(),
         )
     }

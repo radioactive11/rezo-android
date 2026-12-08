@@ -6,13 +6,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -43,13 +40,12 @@ import kotlin.math.roundToInt
 
 // The album page's parts below the cover and its buttons, each adding its own items to the list.
 
-// The songs as rows: number (moving bars while it plays), title, length and a heart, with a
-// hairline under each but the last. The one that's on turns orange. Albums on more than one disc
+// The songs as rows: number (moving bars while it plays), title, length and ⋮ for the song's menu
+// (as is a long press; Like is there), with a hairline under each but the last. The one that's on turns orange. Albums on more than one disc
 // get a "DISC 2" heading before each disc.
 internal fun LazyListScope.trackList(
     state: AlbumState,
     playing: PlayingNow,
-    liked: Set<String>,
     actions: AlbumActions,
 ) {
     val entries = state.entries
@@ -67,7 +63,6 @@ internal fun LazyListScope.trackList(
                 byline = entry.track.artist.takeIf { it != albumArtist },
                 isCurrent = entry.track.id == playing.trackId,
                 isPlaying = playing.isPlaying,
-                liked = entry.track.id in liked,
                 divider = !last,
                 onPlay = { actions.onPlayTrack(index) },
                 actions = actions,
@@ -96,7 +91,6 @@ private fun SongRow(
     byline: String?,
     isCurrent: Boolean,
     isPlaying: Boolean,
-    liked: Boolean,
     divider: Boolean,
     onPlay: () -> Unit,
     actions: AlbumActions,
@@ -119,18 +113,6 @@ private fun SongRow(
         onLongClick = menu?.let { { it(track) } },
         trailing = {
             track.durationSec?.let { DurationText(formatDuration((it * 1000).roundToInt().toLong())) }
-            IconButton(
-                onClick = {
-                    haptics.toggle(on = !liked)
-                    actions.onToggleLike(track)
-                },
-            ) {
-                Icon(
-                    painter = painterResource(if (liked) R.drawable.ic_favorite_filled else R.drawable.ic_favorite),
-                    contentDescription = stringResource(if (liked) R.string.album_unlike else R.string.album_like),
-                    tint = if (liked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
             menu?.let { MoreButton(onClick = { it(track) }) }
         },
     )

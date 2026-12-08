@@ -217,6 +217,7 @@ fun AddToPlaylistSheetHost(track: Track, excluding: String, onDismiss: () -> Uni
     )
 }
 
+// [onNewPlaylist] (from a long-press menu) puts "New playlist…" above the list.
 @Composable
 fun AddToPlaylistSheet(
     playlists: List<Playlist>,
@@ -224,10 +225,14 @@ fun AddToPlaylistSheet(
     adding: String?,
     onDismiss: () -> Unit,
     onPick: (Playlist, close: () -> Unit) -> Unit,
+    onNewPlaylist: (() -> Unit)? = null,
 ) {
     val resources = LocalResources.current
     RezoSheet(onDismiss = onDismiss) { close ->
         SheetTitle(stringResource(R.string.playlist_add_to_title))
+        if (onNewPlaylist != null) {
+            SheetAction(R.drawable.ic_add, stringResource(R.string.menu_new_playlist), onClick = onNewPlaylist, enabled = adding == null)
+        }
         if (playlists.isEmpty()) {
             Text(
                 stringResource(R.string.playlist_add_to_none),

@@ -99,6 +99,9 @@ import com.radioactive11.rezo.ui.components.TrackListSkeleton
 import com.radioactive11.rezo.ui.components.TrackRow
 import com.radioactive11.rezo.ui.components.oklch
 import com.radioactive11.rezo.ui.components.rememberHaptics
+import com.radioactive11.rezo.ui.menus.LocalItemMenus
+import com.radioactive11.rezo.ui.menus.MenuAlbum
+import com.radioactive11.rezo.ui.menus.MenuSubject
 import com.radioactive11.rezo.ui.shell.LocalNavigator
 import com.radioactive11.rezo.ui.shell.Route
 import com.radioactive11.rezo.ui.theme.Palette
@@ -117,13 +120,14 @@ fun GenreScreen(id: String, name: String, imageUrl: String?, modifier: Modifier 
     val state by model.state.collectAsStateWithLifecycle()
     val playing by model.playing.collectAsStateWithLifecycle()
     val navigator = LocalNavigator.current
+    val menus = LocalItemMenus.current
     GenreContent(
         genreId = id,
         name = name,
         imageUrl = imageUrl,
         state = state,
         playing = playing,
-        actions = remember(model, navigator) {
+        actions = remember(model, navigator, menus) {
             GenreActions(
                 onBack = { navigator.back() },
                 onPlay = model::playTop,
@@ -134,6 +138,7 @@ fun GenreScreen(id: String, name: String, imageUrl: String?, modifier: Modifier 
                 onRefresh = { model.load(again = true) },
                 // The Search tab's first page (from another tab, it switches to Search).
                 onBackToExplore = { navigator.open(Route.Search) },
+                onAlbumMenu = { menus.open(MenuSubject.Album(MenuAlbum.of(it))) },
             )
         },
         modifier = modifier,
@@ -150,6 +155,8 @@ class GenreActions(
     val onRetry: () -> Unit = {},
     val onRefresh: () -> Unit = {},
     val onBackToExplore: () -> Unit = {},
+    // An album's long-press menu (handoff 11). Null: no menus (previews).
+    val onAlbumMenu: ((TrendingAlbum) -> Unit)? = null,
 )
 
 /**
@@ -281,6 +288,7 @@ private fun LazyListScope.ranked(albums: List<TrendingAlbum>, state: GenreState,
                     loading = state.loading == GenreLoad.Album(album.amId),
                     onOpen = { actions.onOpenAlbum(album) },
                     onPlay = { actions.onPlayAlbum(album) },
+                    onLongClick = actions.onAlbumMenu?.let { menu -> { menu(album) } },
                 )
             }
         }
@@ -299,6 +307,7 @@ private fun LazyListScope.ranked(albums: List<TrendingAlbum>, state: GenreState,
                 title = album.name,
                 subtitle = album.artistName,
                 onClick = { actions.onOpenAlbum(album) },
+                onLongClick = actions.onAlbumMenu?.let { menu -> { menu(album) } },
                 artworkUrl = album.image,
                 number = GenreState.TOP_LENGTH + index + 1,
                 isCurrent = current,

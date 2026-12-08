@@ -59,6 +59,9 @@ import com.radioactive11.rezo.ui.components.Toaster
 import com.radioactive11.rezo.ui.home.HomeScreen
 import com.radioactive11.rezo.ui.library.LibraryScreen
 import com.radioactive11.rezo.ui.library.PlaylistScreen
+import com.radioactive11.rezo.ui.menus.ItemMenuHost
+import com.radioactive11.rezo.ui.menus.ItemMenus
+import com.radioactive11.rezo.ui.menus.LocalItemMenus
 import com.radioactive11.rezo.ui.player.MiniPlayer
 import com.radioactive11.rezo.ui.player.NowPlayingOverlay
 import com.radioactive11.rezo.ui.search.AllGenresScreen
@@ -72,7 +75,8 @@ import com.radioactive11.rezo.ui.theme.Spacing
  * The signed-in app (the iPhone app's AppShell): the open page of the current tab, the mini player
  * and the navigation bar (Home, Search, Library) under it, and Now Playing over everything once
  * it's opened. Each tab keeps its own pages ([Navigator]); any screen opens a page with
- * `LocalNavigator.current.open(…)` and shows a notice with `LocalToaster.current.show(…)`.
+ * `LocalNavigator.current.open(…)`, shows a notice with `LocalToaster.current.show(…)` and opens an
+ * item's long-press menu with `LocalItemMenus.current.open(…)`.
  *
  * Pages draw edge to edge: they may put art under the status bar, and a top bar pads itself below
  * it. The bottom is handled here: pages end above the mini player and the navigation bar, which
@@ -83,11 +87,12 @@ fun AppShell(
     modifier: Modifier = Modifier,
     navigator: Navigator = rememberNavigator(),
     toaster: Toaster = remember { Toaster() },
+    menus: ItemMenus = remember { ItemMenus() },
 ) {
     // The mini player and navigation bar's height, to keep notices above them.
     var bottomBarHeight by remember { mutableIntStateOf(0) }
 
-    CompositionLocalProvider(LocalNavigator provides navigator, LocalToaster provides toaster) {
+    CompositionLocalProvider(LocalNavigator provides navigator, LocalToaster provides toaster, LocalItemMenus provides menus) {
         Box(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
             Scaffold(
                 // Pages handle the top themselves (art under the status bar), so only the bottom bar
@@ -119,6 +124,9 @@ fun AppShell(
             }
 
             NowPlayingOverlay(expanded = navigator.isNowPlayingOpen, onCollapse = navigator::closeNowPlaying)
+
+            // Long-press menus open as sheets over everything, Now Playing included.
+            ItemMenuHost(menus)
 
             // Notices sit just above the mini player and navigation bar (or the keyboard, if it's
             // higher), or near the top while Now Playing covers the screen.

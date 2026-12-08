@@ -527,15 +527,25 @@ fun EditHint(canReorder: Boolean, modifier: Modifier = Modifier) {
     )
 }
 
-// A suggested song with ⊕ to add it to the end of the playlist. Tapping the row plays it.
+// A suggested song with ⊕ to add it to the end of the playlist. Tapping the row plays it;
+// [onLongClick] opens the song's menu.
 @Composable
-fun SuggestionRow(track: Track, playlistName: String, canAdd: Boolean, onAdd: () -> Unit, onPlay: () -> Unit, modifier: Modifier = Modifier) {
+fun SuggestionRow(
+    track: Track,
+    playlistName: String,
+    canAdd: Boolean,
+    onAdd: () -> Unit,
+    onPlay: () -> Unit,
+    modifier: Modifier = Modifier,
+    onLongClick: (() -> Unit)? = null,
+) {
     val haptics = rememberHaptics()
     TrackRow(
         title = track.title,
         subtitle = track.artist,
         onClick = onPlay,
         artworkUrl = track.image,
+        onLongClick = onLongClick,
         modifier = modifier,
         trailing = if (canAdd) {
             {

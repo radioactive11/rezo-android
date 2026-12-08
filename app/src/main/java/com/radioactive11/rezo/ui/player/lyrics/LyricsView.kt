@@ -79,6 +79,9 @@ import com.radioactive11.rezo.ui.components.EmptyState
 import com.radioactive11.rezo.ui.components.PreviewSurface
 import com.radioactive11.rezo.ui.components.Skeleton
 import com.radioactive11.rezo.ui.components.rememberHaptics
+import com.radioactive11.rezo.ui.menus.LocalItemMenus
+import com.radioactive11.rezo.ui.menus.LyricMenuLine
+import com.radioactive11.rezo.ui.menus.MenuSubject
 import com.radioactive11.rezo.ui.theme.Motion
 import com.radioactive11.rezo.ui.theme.Palette
 import com.radioactive11.rezo.ui.theme.Spacing
@@ -110,16 +113,19 @@ fun LyricsView(modifier: Modifier = Modifier) {
     // Lyrics load only while this is on screen.
     val lyrics by player.currentLyrics.collectAsStateWithLifecycle(LyricsState.Loading)
     val state by player.state.collectAsStateWithLifecycle()
+    val menus = LocalItemMenus.current
     LyricsContent(
         state = lyrics,
         positionMs = { player.currentPositionSec() * 1000 },
         playing = state.isPlaying,
         onSeek = player::seek,
         modifier = modifier,
-        // Handoff 11's "Lyric line" menu (Share card, Copy, Make a tee, Play from here, Report a
-        // lyric problem) goes here: (line index, play from here) -> show the menu for
-        // (lyrics as LyricsState.Ready).lines[index] and state.track.
-        onLineLongPress = null,
+        // Handoff 11's "Lyric line" menu: Share, Copy, Play from here.
+        onLineLongPress = { index, playFromHere ->
+            val line = (lyrics as? LyricsState.Ready)?.lines?.getOrNull(index)
+            val track = state.track
+            if (line != null && track != null) menus.open(MenuSubject.Lyric(LyricMenuLine(line.text, track, playFromHere)))
+        },
     )
 }
 
