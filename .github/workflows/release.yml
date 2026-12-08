@@ -32,6 +32,10 @@ jobs:
       # Also checks that gradle/wrapper/gradle-wrapper.jar is the real one from Gradle.
       - uses: gradle/actions/setup-gradle@v6
 
+      # A release whose tests fail isn't published.
+      - name: Run the tests
+        run: ./gradlew --quiet :app:testDebugUnitTest
+
       - name: Get the release key
         env:
           REZO_KEYSTORE_BASE64: ${{ secrets.REZO_KEYSTORE_BASE64 }}

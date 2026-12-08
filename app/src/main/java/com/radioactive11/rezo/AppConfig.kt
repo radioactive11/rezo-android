@@ -6,8 +6,9 @@ object AppConfig {
     // uses. Publishable keys are public (the website sends its key to every browser), so it's safe
     // to ship in the app.
     //
-    // Where Google or Discord sends you back after signing in gets set up here when sign-in is
-    // added. It has to be on the Clerk instance's allowlist, like the iPhone app's rezo://callback.
+    // After Google or Discord, sign-in comes back to Clerk's default clerk://com.radioactive11.rezo.callback
+    // (see data/auth/Auth.kt), which has to be on the Clerk instance's allowlist, like the iPhone
+    // app's rezo://callback.
     const val CLERK_PUBLISHABLE_KEY = "pk_live_Y2xlcmsucmV6b25hbmNlLmluJA"
 
     // The live rezo-srv, which accepts sign-ins from that Clerk instance.
