@@ -260,6 +260,12 @@ data class StreamResult(
     @SerialName("stream_url") val streamUrl: String? = null,
 )
 
+// GET /api/v1/tracks?am_id=…: one song. Only its album is read (a rezo://track link opens it).
+@Serializable
+data class SongAlbum(
+    @SerialName("album_id") val albumId: String? = null,
+)
+
 // A song in Home's lists, whichever list it came from, with its place in that list.
 data class RankedSong(val track: Track, val rank: Int) {
     val id: String get() = track.id

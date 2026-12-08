@@ -19,12 +19,24 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Rezo">
 
+        <!-- singleTop: a rezo:// link that comes in while the app is open goes to this same
+             screen (onNewIntent) instead of starting a second copy of the app. -->
         <activity
             android:name=".MainActivity"
-            android:exported="true">
+            android:exported="true"
+            android:launchMode="singleTop">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- The app's own links, rezo://album/{id} and the rest (see ui/shell/AppLink.kt): the
+                 web player's "Open in the Rezo app" banner sends them. BROWSABLE lets a browser
+                 open them. Sign-in's return address is Clerk's own clerk:// one, not this. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="rezo" />
             </intent-filter>
         </activity>
 

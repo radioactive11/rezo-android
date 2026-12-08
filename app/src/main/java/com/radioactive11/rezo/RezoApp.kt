@@ -11,14 +11,19 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.radioactive11.rezo.ui.components.LocalToaster
 import com.radioactive11.rezo.ui.components.ToastHost
 import com.radioactive11.rezo.ui.components.Toaster
 import com.radioactive11.rezo.ui.login.LoginScreen
 import com.radioactive11.rezo.ui.shell.AppShell
+import com.radioactive11.rezo.ui.shell.Navigator
+import com.radioactive11.rezo.ui.shell.open
+import com.radioactive11.rezo.ui.shell.rememberNavigator
 import com.radioactive11.rezo.ui.theme.Motion
 import com.radioactive11.rezo.ui.theme.RezoTheme
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.filterNotNull
 
 // What the app shows: nothing while Clerk loads the saved sign-in (so a signed-in person never sees
@@ -58,9 +63,28 @@ fun RezoApp() {
                             ToastHost(toaster)
                         }
                     }
-                    Stage.SignedIn -> AppShell(toaster = toaster)
+                    Stage.SignedIn -> {
+                        val navigator = rememberNavigator()
+                        OpenLinks(navigator)
+                        AppShell(navigator = navigator, toaster = toaster)
+                    }
                 }
             }
+        }
+    }
+}
+
+// Opens rezo:// links (AppLink) in the signed-in app: the one that opened the app, one that came in
+// on the login screen (once you've signed in) and any that come in while it's open. A link is only
+// forgotten once it has opened, so one cut short (the phone turned while a song's album was being
+// looked up) opens again here.
+@Composable
+private fun OpenLinks(navigator: Navigator) {
+    val resources = LocalContext.current.resources
+    LaunchedEffect(navigator) {
+        AppGraph.links.pending.filterNotNull().collectLatest { link ->
+            link.open(navigator, AppGraph.api, AppGraph.library, AppGraph.notices, resources)
+            AppGraph.links.opened(link)
         }
     }
 }
