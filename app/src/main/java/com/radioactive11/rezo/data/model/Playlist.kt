@@ -156,6 +156,13 @@ data class InviteResult(
     @SerialName("invite_code") val inviteCode: String,
 )
 
+// POST /api/v1/playlists/join: the playlist you're now in. Only what's needed to open it is read.
+@Serializable
+data class JoinedPlaylist(
+    val id: String,
+    val title: String? = null,
+)
+
 // Request bodies. The server turns away any key it doesn't know, so these carry only its own, and
 // a null field is left out of the JSON rather than sent as null.
 @Serializable
@@ -173,6 +180,11 @@ data class PlaylistChangeRequest(
 @Serializable
 data class AddSongsRequest(
     @SerialName("am_ids") val amIds: List<String>,
+)
+
+@Serializable
+data class JoinRequest(
+    @SerialName("invite_code") val inviteCode: String,
 )
 
 @Serializable

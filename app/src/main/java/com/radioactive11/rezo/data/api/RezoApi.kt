@@ -14,6 +14,8 @@ import com.radioactive11.rezo.data.model.FollowResult
 import com.radioactive11.rezo.data.model.Genre
 import com.radioactive11.rezo.data.model.GenreChart
 import com.radioactive11.rezo.data.model.InviteResult
+import com.radioactive11.rezo.data.model.JoinRequest
+import com.radioactive11.rezo.data.model.JoinedPlaylist
 import com.radioactive11.rezo.data.model.LyricLine
 import com.radioactive11.rezo.data.model.MoveSongRequest
 import com.radioactive11.rezo.data.model.NewPlaylistRequest
@@ -22,6 +24,7 @@ import com.radioactive11.rezo.data.model.PlaylistChangeRequest
 import com.radioactive11.rezo.data.model.PlaylistMembers
 import com.radioactive11.rezo.data.model.PlaylistSong
 import com.radioactive11.rezo.data.model.PlaylistSongPage
+import com.radioactive11.rezo.data.model.SongAlbum
 import com.radioactive11.rezo.data.model.SongResult
 import com.radioactive11.rezo.data.model.StreamResult
 import com.radioactive11.rezo.data.model.TopSong
@@ -135,6 +138,10 @@ class RezoApi(val client: ApiClient) {
     suspend fun searchSongs(query: String): List<SongResult> =
         client.get<List<SongResult>?>("/api/v1/tracks/search", "q" to query).orEmpty()
 
+    // GET /api/v1/tracks?am_id=…: the album a song is on (null if the server doesn't say). Public.
+    suspend fun trackAlbumId(amId: String): String? =
+        client.get<SongAlbum>("/api/v1/tracks", "am_id" to amId).albumId?.ifEmpty { null }
+
     // GET /api/v1/tracks/stream?am_id=…: a playable audio link for the song. `fresh` skips the
     // server's saved link, for when that one failed to play (links run out after about 12 hours).
     suspend fun streamUrl(amId: String, fresh: Boolean = false): String {
@@ -218,6 +225,11 @@ class RezoApi(val client: ApiClient) {
     // POST /api/v1/playlists/{id}/invite: turns the invite link on, or makes a new one.
     suspend fun createInvite(id: String): InviteResult =
         client.send("POST", playlistPath(id, "/invite"), InviteResult.serializer())
+
+    // POST /api/v1/playlists/join: joins someone's shared playlist with its invite code. Safe if
+    // you're already in it. 404 or 400: no playlist has that code (any more); 409: it's full.
+    suspend fun joinPlaylist(inviteCode: String): JoinedPlaylist =
+        client.post("/api/v1/playlists/join", JoinRequest(inviteCode))
 
     // DELETE /api/v1/playlists/{id}/invite: turns the invite link off.
     suspend fun deleteInvite(id: String) = client.call("DELETE", playlistPath(id, "/invite"))

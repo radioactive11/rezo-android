@@ -10,6 +10,7 @@ import com.radioactive11.rezo.data.library.Likes
 import com.radioactive11.rezo.data.library.LibraryStore
 import com.radioactive11.rezo.data.search.RecentSearches
 import com.radioactive11.rezo.player.PlayerController
+import com.radioactive11.rezo.ui.shell.LinkInbox
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -55,6 +56,9 @@ object AppGraph {
     // The music player.
     lateinit var player: PlayerController
         private set
+
+    // rezo:// links waiting to open (MainActivity puts them in; the signed-in app opens them).
+    val links = LinkInbox()
 
     fun init(app: Application) {
         Auth.initialize(app)

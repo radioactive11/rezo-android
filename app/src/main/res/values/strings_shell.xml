@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Text in the app frame (ui/shell): the navigation bar and the stand-in screens. -->
+<!-- Text in the app frame (ui/shell): the navigation bar, the stand-in screens and rezo:// links. -->
 <resources>
     <string name="shell_tab_home">Home</string>
     <string name="shell_tab_search">Search</string>
@@ -9,4 +9,10 @@
     <string name="shell_placeholder_note">This screen isn’t built yet.</string>
     <string name="shell_placeholder_try">Try opening a page</string>
     <string name="shell_placeholder_close">Close</string>
+
+    <!-- rezo:// links (AppLink) that couldn't open their page. -->
+    <string name="link_song_failed">Couldn’t open that song</string>
+    <string name="link_join_dead">This invite link doesn’t work anymore. Ask for a new one.</string>
+    <string name="link_join_full">This playlist is full</string>
+    <string name="link_join_failed">Couldn’t join right now. Try again.</string>
 </resources>
