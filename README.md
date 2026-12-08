@@ -34,6 +34,8 @@
 - **Keeps playing:** when your queue ends, Rezo plays similar music. Or start a radio from any song
   or artist.
 - **Your queue:** reorder it, and see the songs you played earlier.
+- **Opens from the web player:** "Open in the Rezo app" on rezonance.in takes you to the same
+  song, album, artist or playlist in the app, and playlist invite links join the playlist.
 - **Sleep timer, and controls in the notification and on the lock screen.**
 - **Long-press anything** for quick actions.
 
