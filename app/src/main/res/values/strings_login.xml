@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Text on the login screen's welcome (ui/login): the cover flow, the headline and the ways in.
+     The same copy as the design handoff (08_login_30a) and the iPhone app. Clerk's sign-in screens
+     bring their own text. -->
+<resources>
+    <!-- The cover flow, read by TalkBack as one control. -->
+    <string name="login_featured">Featured albums</string>
+    <!-- %1$s: an album; %2$s: its artist; %3$d: its place in the list; %4$d: how many there are. -->
+    <string name="login_featured_value">%1$s by %2$s, %3$d of %4$d</string>
+
+    <!-- The headline, on two lines. -->
+    <string name="login_headline_first">All the music.</string>
+    <string name="login_headline_second">None of the ads.</string>
+
+    <!-- The ways in: both open Clerk's screens, the first for new or returning people (it works
+         out which), the second straight to signing in. -->
+    <string name="login_get_started">Get started</string>
+    <string name="login_have_account">I already have an account</string>
+
+    <!-- %1$s: login_terms; %2$s: login_privacy. Each becomes a link once its page exists. -->
+    <string name="login_legal">By continuing you agree to Rezo’s %1$s and %2$s.</string>
+    <string name="login_terms">Terms</string>
+    <string name="login_privacy">Privacy Policy</string>
+</resources>
