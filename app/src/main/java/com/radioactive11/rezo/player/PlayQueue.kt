@@ -156,6 +156,22 @@ internal class PlayQueue {
         return previous to false
     }
 
+    // Tapping a song in "Played": back to it, as pressing Previous that many times would. The song
+    // that's on and the ones played after it go back to the top of "In your queue" (or of the
+    // suggestions, for autoplay's), in the order they played.
+    fun jumpToPlayed(id: String): QueueItem? {
+        val i = history.indexOfFirst { it.id == id }
+        if (i < 0) return null
+        val current = nowPlaying ?: return null
+        val later = history.subList(i + 1, history.size).toList() + current
+        val item = history[i]
+        history.subList(i, history.size).clear()
+        upNext.addAll(0, later.filter { !it.suggested })
+        suggested.addAll(0, later.filter { it.suggested })
+        nowPlaying = item
+        return item
+    }
+
     // Tapping a song in "In your queue": the ones above it are skipped.
     fun jumpToQueued(id: String): QueueItem? {
         val i = upNext.indexOfFirst { it.id == id }

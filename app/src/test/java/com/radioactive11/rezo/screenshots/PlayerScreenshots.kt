@@ -21,6 +21,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.radioactive11.rezo.player.PlayerState
+import com.radioactive11.rezo.player.QueueState
 import com.radioactive11.rezo.ui.player.MiniPlayerContent
 import com.radioactive11.rezo.ui.player.NowPlayingActions
 import com.radioactive11.rezo.ui.player.NowPlayingContent
@@ -84,20 +85,31 @@ class PlayerScreenshots {
     // which a screenshot of the page doesn't include).
     @OptIn(ExperimentalMaterial3Api::class)
     @Test
-    fun queue() = screenshots.captureScreen("player_queue") {
-        Box(Modifier.fillMaxSize()) {
-            Full(PlayerSamples.playing, at = 79.0)
-            Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.32f)))
-            Surface(
-                color = SheetColor,
-                contentColor = Color.White,
-                shape = BottomSheetDefaults.ExpandedShape,
-                modifier = Modifier.padding(top = 48.dp),
-            ) {
-                Column {
-                    BottomSheetDefaults.DragHandle(modifier = Modifier.align(Alignment.CenterHorizontally))
-                    QueueContent(PlayerSamples.queue, isPlaying = true, findingMore = true, actions = QueueActions())
-                }
+    fun queue() = screenshots.captureScreen("player_queue") { QueueOverPlayer(PlayerSamples.queue) }
+
+    // Opens on the last played song, just above the one that's on (scroll up for the rest).
+    @OptIn(ExperimentalMaterial3Api::class)
+    @Test
+    fun queueWithPlayed() = screenshots.captureScreen("player_queue_played") {
+        QueueOverPlayer(PlayerSamples.queueWithPlayed)
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun QueueOverPlayer(queue: QueueState) {
+    Box(Modifier.fillMaxSize()) {
+        Full(PlayerSamples.playing, at = 79.0)
+        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.32f)))
+        Surface(
+            color = SheetColor,
+            contentColor = Color.White,
+            shape = BottomSheetDefaults.ExpandedShape,
+            modifier = Modifier.padding(top = 48.dp),
+        ) {
+            Column {
+                BottomSheetDefaults.DragHandle(modifier = Modifier.align(Alignment.CenterHorizontally))
+                QueueContent(queue, isPlaying = true, findingMore = true, actions = QueueActions())
             }
         }
     }

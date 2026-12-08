@@ -19,6 +19,9 @@ class Notices(private val scope: CoroutineScope) {
         val undo: (() -> Unit)?,
         // How long it stays up.
         val durationMs: Long,
+        // Something's under way ("Starting song radio…"): a spinner shows with it, and it stays up
+        // until the next message (the result) replaces it.
+        val busy: Boolean = false,
     )
 
     private val _current = MutableStateFlow<Notice?>(null)
@@ -27,7 +30,14 @@ class Notices(private val scope: CoroutineScope) {
     private var hideJob: Job? = null
 
     fun show(text: String, seconds: Double = 2.2, undo: (() -> Unit)? = null) {
-        val notice = Notice(text, undo, (seconds * 1000).toLong())
+        post(Notice(text, undo, (seconds * 1000).toLong()))
+    }
+
+    // A message with a spinner while something slow happens. Show the result with [show], which
+    // replaces it.
+    fun working(text: String) = post(Notice(text, undo = null, durationMs = WORKING_LIMIT_MS, busy = true))
+
+    private fun post(notice: Notice) {
         _current.value = notice
         hideJob?.cancel()
         hideJob = scope.launch {
@@ -48,5 +58,10 @@ class Notices(private val scope: CoroutineScope) {
     fun dismiss() {
         hideJob?.cancel()
         _current.value = null
+    }
+
+    private companion object {
+        // A spinner message gives up after this long, in case nothing replaces it.
+        const val WORKING_LIMIT_MS = 30_000L
     }
 }

@@ -330,8 +330,10 @@ internal class AppMenuDoer(
     }
 
     // Song radio: the song, then up to 8 like it. For the song that's on, it keeps playing and
-    // they come after it.
+    // they come after it. Finding them takes a moment, so a spinner says it's starting until the
+    // result replaces it.
     override fun songRadio(track: Track) {
+        AppGraph.notices.working(context.getString(R.string.menu_song_radio_starting))
         scope.launch {
             val similar = try {
                 AppGraph.catalog.songRadio(track)
@@ -350,6 +352,7 @@ internal class AppMenuDoer(
     }
 
     override fun artistRadio(artist: Artist) {
+        AppGraph.notices.working(context.getString(R.string.menu_artist_radio_starting))
         scope.launch {
             val tracks = try {
                 AppGraph.catalog.artistRadio(artist.amId)

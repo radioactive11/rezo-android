@@ -283,17 +283,6 @@ private fun NowPlayingScreen(onClose: () -> Unit, modifier: Modifier = Modifier)
             onOutput = { showOutputSwitcher(context) },
             onShare = { track?.let { shareSong(context, it) } },
             onOpenQueue = { showQueue = true },
-            onPlayUpNext = { next ->
-                when (next) {
-                    is UpNext.Song -> when (next.place) {
-                        UpNext.Place.QUEUED -> player.jumpToQueued(next.item.id)
-                        UpNext.Place.REMAINING -> player.jumpToRemaining(next.item.id)
-                        UpNext.Place.SUGGESTED -> player.jumpToSuggested(next.item.id)
-                    }
-                    is UpNext.Shuffling -> player.next()
-                    UpNext.Nothing -> showQueue = true
-                }
-            },
             onOpenArtist = { song -> song.artistId?.let { navigator.open(Route.Artist(it, song.artist)) } },
             onOpenAlbum = { song -> song.albumId?.let { navigator.open(Route.Album(it, song.album)) } },
             onSleepTimer = player::setSleepTimer,
@@ -317,7 +306,6 @@ class NowPlayingActions(
     val onOutput: () -> Unit = {},
     val onShare: () -> Unit = {},
     val onOpenQueue: () -> Unit = {},
-    val onPlayUpNext: (UpNext) -> Unit = {},
     val onOpenArtist: (Track) -> Unit = {},
     val onOpenAlbum: (Track) -> Unit = {},
     val onSleepTimer: (SleepTimer?) -> Unit = {},
@@ -386,7 +374,6 @@ fun NowPlayingContent(
             UpNextBar(
                 next = queue.upNext(),
                 findingMore = state.findingMore,
-                onPlay = actions.onPlayUpNext,
                 onOpenQueue = actions.onOpenQueue,
                 modifier = Modifier.widthIn(max = MAX_CONTROLS_WIDTH).padding(horizontal = 16.dp),
             )
@@ -910,12 +897,11 @@ private fun ActionButton(
     }
 }
 
-// The next song at the bottom: tap to play it, swipe up (or tap the arrow) for the whole queue.
+// The next song at the bottom: tap it, swipe up or tap the arrow for the whole queue.
 @Composable
 private fun UpNextBar(
     next: UpNext,
     findingMore: Boolean,
-    onPlay: (UpNext) -> Unit,
     onOpenQueue: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -924,7 +910,7 @@ private fun UpNextBar(
     Surface(
         onClick = {
             haptics.tap()
-            onPlay(next)
+            onOpenQueue()
         },
         shape = RoundedCornerShape(Radius.card),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,

@@ -42,7 +42,7 @@ fun RezoApp() {
         val toaster = remember { Toaster() }
         LaunchedEffect(toaster) {
             AppGraph.notices.current.filterNotNull().collect { notice ->
-                toaster.show(notice.text, notice.durationMs, notice.undo)
+                toaster.show(notice.text, notice.durationMs, notice.undo, busy = notice.busy)
             }
         }
 

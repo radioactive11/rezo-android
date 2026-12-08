@@ -119,28 +119,26 @@ internal fun playingFrom(queue: QueueState): String = when {
     else -> queue.contextName
 }
 
-// What Now Playing's bottom bar offers to play next.
+// What Now Playing's bottom bar says plays next.
 sealed interface UpNext {
-    // A song whose place is known: tapping it plays exactly that one.
-    data class Song(val item: QueueItem, val place: Place) : UpNext
+    // A song whose place is known.
+    data class Song(val item: QueueItem) : UpNext
 
     // Shuffling the rest of a list: the next one is picked at random when it's time.
     data class Shuffling(val listName: String) : UpNext
 
     // Nothing after this song (yet: autoplay may be finding more).
     data object Nothing : UpNext
-
-    enum class Place { QUEUED, REMAINING, SUGGESTED }
 }
 
 // The order of play (PlayQueue.advance): the user's queue, then the rest of the list (in a random
 // order while shuffling), then autoplay's songs.
 internal fun QueueState.upNext(): UpNext {
-    upNext.firstOrNull()?.let { return UpNext.Song(it, UpNext.Place.QUEUED) }
+    upNext.firstOrNull()?.let { return UpNext.Song(it) }
     if (remaining.isNotEmpty()) {
-        return if (shuffle) UpNext.Shuffling(contextName) else UpNext.Song(remaining.first(), UpNext.Place.REMAINING)
+        return if (shuffle) UpNext.Shuffling(contextName) else UpNext.Song(remaining.first())
     }
-    suggested.firstOrNull()?.let { return UpNext.Song(it, UpNext.Place.SUGGESTED) }
+    suggested.firstOrNull()?.let { return UpNext.Song(it) }
     return UpNext.Nothing
 }
 

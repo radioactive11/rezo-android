@@ -64,6 +64,15 @@ internal object PlayerSamples {
         ),
     )
 
+    // The same queue a few songs into the session: "Played" sits above the song that's on.
+    val queueWithPlayed = queue.copy(
+        history = listOf(
+            QueueItem(northernLine, id = "h1"),
+            QueueItem(neonRain, id = "h2"),
+            QueueItem(lowTide, id = "h3"),
+        ),
+    )
+
     // Now Playing's queue for a given song (it's the one playing).
     fun queueFor(state: PlayerState): QueueState {
         val track = state.track ?: return QueueState()

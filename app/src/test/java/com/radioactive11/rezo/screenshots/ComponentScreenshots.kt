@@ -150,6 +150,14 @@ class ComponentScreenshots {
         LaunchedEffect(Unit) { toaster.show("Removed “Low Tide”", durationMillis = 60_000, undo = {}) }
         AppShell(toaster = toaster)
     }
+
+    // A "working on it" notice: a spinner instead of Undo (song radio while it's being found).
+    @Test
+    fun busyToast() = screenshots.captureScreen("components_toast_busy") {
+        val toaster = remember { Toaster() }
+        LaunchedEffect(Unit) { toaster.show("Starting song radio…", durationMillis = 60_000, busy = true) }
+        AppShell(toaster = toaster)
+    }
 }
 
 @Composable

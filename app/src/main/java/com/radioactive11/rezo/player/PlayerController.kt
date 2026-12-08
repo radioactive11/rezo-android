@@ -297,6 +297,11 @@ class PlayerController(
         editQueue { jumpToQueued(id) }?.let(::play)
     }
 
+    // Tapping a song in "Played": back to it; the songs after it come next again.
+    fun jumpToPlayed(id: String) {
+        editQueue { jumpToPlayed(id) }?.let(::play)
+    }
+
     // Tapping a song in "Next from": it clears "In your queue" and skips the ones above it.
     fun jumpToRemaining(id: String) {
         editQueue { jumpToRemaining(id) }?.let(::play)

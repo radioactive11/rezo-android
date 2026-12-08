@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -30,7 +31,6 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -53,6 +53,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -76,6 +77,8 @@ import com.radioactive11.rezo.player.QueueItem
 import com.radioactive11.rezo.player.QueueState
 import com.radioactive11.rezo.player.RepeatMode
 import com.radioactive11.rezo.ui.components.PreviewSurface
+import com.radioactive11.rezo.ui.components.ToastPill
+import com.radioactive11.rezo.ui.components.ToastVisuals
 import com.radioactive11.rezo.ui.components.TrackRow
 import com.radioactive11.rezo.ui.components.rememberHaptics
 import com.radioactive11.rezo.ui.menus.LocalItemMenus
@@ -88,10 +91,12 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * The queue, as a Material bottom sheet over Now Playing (the iPhone app's QueueSheet): shuffle and
- * repeat, then what's playing, the songs the user queued ("In your queue": drag the handle to
+ * repeat, then the songs played so far this session ("Played", above: it opens with the last one
+ * peeking out, tap one to go back to it), what's playing, the songs the user queued ("In your queue": drag the handle to
  * reorder, swipe or ✕ to remove), the rest of the list it's playing from ("Next from …"), the
  * autoplay switch and autoplay's similar songs (+ moves one into the user's queue). Tap a song to
  * skip to it. A removed song can be put back with Undo.
@@ -116,11 +121,18 @@ internal fun QueueSheet(onDismiss: () -> Unit) {
     LaunchedEffect(snackbar) {
         AppGraph.notices.current.drop(1).filterNotNull().collectLatest { notice ->
             snackbar.currentSnackbarData?.dismiss()
-            val result = snackbar.showSnackbar(
-                notice.text,
-                actionLabel = if (notice.undo != null) undo else null,
-                duration = SnackbarDuration.Short,
-            )
+            val result = if (notice.busy) {
+                // The spinner stays until the result replaces it (or its time runs out).
+                withTimeoutOrNull(notice.durationMs) {
+                    snackbar.showSnackbar(ToastVisuals(notice.text, actionLabel = null, busy = true))
+                }
+            } else {
+                snackbar.showSnackbar(
+                    notice.text,
+                    actionLabel = if (notice.undo != null) undo else null,
+                    duration = SnackbarDuration.Short,
+                )
+            }
             if (result == SnackbarResult.ActionPerformed) notice.undo?.invoke()
         }
     }
@@ -138,6 +150,7 @@ internal fun QueueSheet(onDismiss: () -> Unit) {
                 findingMore = state.findingMore,
                 actions = QueueActions(
                     onToggle = player::toggle,
+                    onPlayPlayed = player::jumpToPlayed,
                     onPlayQueued = player::jumpToQueued,
                     onPlayRemaining = player::jumpToRemaining,
                     onPlaySuggested = player::jumpToSuggested,
@@ -159,16 +172,11 @@ internal fun QueueSheet(onDismiss: () -> Unit) {
                     onSetAutoplay = player::setAutoplay,
                     onLongClick = { item -> menus.open(MenuSubject.Queued(item)) },
                     onNowPlayingLongClick = { track -> menus.open(MenuSubject.Song(track)) },
+                    onPlayedLongClick = { track -> menus.open(MenuSubject.Song(track)) },
                 ),
             )
             SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(Spacing.s6)) { data ->
-                Snackbar(
-                    snackbarData = data,
-                    shape = RoundedCornerShape(Radius.xl),
-                    containerColor = Palette.gray700,
-                    contentColor = Color.White,
-                    actionColor = MaterialTheme.colorScheme.primary,
-                )
+                ToastPill(data)
             }
         }
     }
@@ -177,9 +185,14 @@ internal fun QueueSheet(onDismiss: () -> Unit) {
 // The sheet's colour, a step up from Now Playing behind it (the iPhone app's #18181B).
 internal val SheetColor = Palette.gray850
 
+// Songs already played are dimmed.
+private const val PlayedAlpha = 0.6f
+
 /** What the queue can do, as plain callbacks (previews and tests leave them empty). Ids are QueueItem ids. */
 class QueueActions(
     val onToggle: () -> Unit = {},
+    // A song in "Played": back to it.
+    val onPlayPlayed: (String) -> Unit = {},
     val onPlayQueued: (String) -> Unit = {},
     val onPlayRemaining: (String) -> Unit = {},
     val onPlaySuggested: (String) -> Unit = {},
@@ -195,6 +208,8 @@ class QueueActions(
     val onLongClick: ((QueueItem) -> Unit)? = null,
     // The song that's on gets the plain song menu: Play now and Remove from queue mean nothing for it.
     val onNowPlayingLongClick: ((Track) -> Unit)? = null,
+    // So do the songs already played: they're not in the queue any more.
+    val onPlayedLongClick: ((Track) -> Unit)? = null,
 )
 
 /** Draws the queue for [queue]: the header, shuffle and repeat, then the list of songs. */
@@ -207,14 +222,17 @@ fun QueueContent(
     modifier: Modifier = Modifier,
 ) {
     val haptics = rememberHaptics()
-    val list = rememberLazyListState()
+    // "Played" (its heading and songs) comes first, above "Now playing". The sheet opens with only
+    // the last played song showing above "Now playing", so there's a hint to scroll up for more.
+    val playedItems = if (queue.history.isNotEmpty()) queue.history.size + 1 else 0
+    val list = rememberLazyListState(initialFirstVisibleItemIndex = (playedItems - 1).coerceAtLeast(0))
     val reorder = rememberReorderState(list)
     val listName = queue.contextName.ifEmpty { stringResource(R.string.player_queue_your_picks) }
     val showSuggestions = queue.suggested.isNotEmpty() || findingMore
 
-    // Where "In your queue" starts in the list: after "Now playing" (heading and row) when there's
-    // a song on, and the section's own heading.
-    val upNextStart = (if (queue.nowPlaying != null) 2 else 0) + 1
+    // Where "In your queue" starts in the list: after "Played", "Now playing" (heading and row) when
+    // there's a song on, and the section's own heading.
+    val upNextStart = playedItems + (if (queue.nowPlaying != null) 2 else 0) + 1
     reorder.movable = upNextStart until upNextStart + queue.upNext.size
     val move by rememberUpdatedState(actions.onMove)
     reorder.onMove = { from, to ->
@@ -223,6 +241,7 @@ fun QueueContent(
     }
 
     // Text for the list's headings and notes (the list itself isn't a composable scope).
+    val playedHeading = stringResource(R.string.player_queue_played)
     val nowPlayingHeading = stringResource(R.string.player_queue_now_playing)
     val emptyNote = stringResource(R.string.player_queue_empty)
     val remainingHeading = stringResource(if (queue.shuffle) R.string.player_shuffling else R.string.player_queue_next_from, listName)
@@ -257,6 +276,24 @@ fun QueueContent(
 
         // Room at the bottom for the Undo bar.
         LazyColumn(state = list, contentPadding = PaddingValues(bottom = 96.dp)) {
+            // Played this session, oldest first, dimmed.
+            if (queue.history.isNotEmpty()) {
+                heading("played-heading", playedHeading)
+                items(queue.history, key = { "played-${it.id}" }) { item ->
+                    TrackRow(
+                        title = item.track.title,
+                        subtitle = item.track.artist,
+                        onClick = {
+                            haptics.tap()
+                            actions.onPlayPlayed(item.id)
+                        },
+                        artworkUrl = item.track.image,
+                        onLongClick = actions.onPlayedLongClick?.let { { it(item.track) } },
+                        modifier = Modifier.alpha(PlayedAlpha).animateItem(),
+                    )
+                }
+            }
+
             queue.nowPlaying?.let { current ->
                 heading("now-heading", nowPlayingHeading)
                 item(key = "now-${current.id}") {

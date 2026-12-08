@@ -65,6 +65,9 @@
     <string name="menu_unliked">Removed from Liked songs</string>
     <string name="menu_lyric_copied">Lyric copied</string>
     <string name="menu_removed_from_queue">Removed from queue</string>
+    <!-- With a spinner, while the radio's songs are found. -->
+    <string name="menu_song_radio_starting">Starting song radio…</string>
+    <string name="menu_artist_radio_starting">Starting artist radio…</string>
     <string name="menu_song_radio_started">Song radio started</string>
     <string name="menu_artist_radio_started">Artist radio started</string>
     <string name="menu_no_song_radio">No radio for this song yet</string>
